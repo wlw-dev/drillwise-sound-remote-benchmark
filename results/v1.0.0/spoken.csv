@@ -1,0 +1,4 @@
+algorithm,known,unknown,ranked_first,correct_triggers,wrong_action,misses,false_triggers
+baseline,270,630,234,21,0,249,2
+mfcc,270,630,268,32,0,238,4
+scattering,270,630,260,42,0,228,2

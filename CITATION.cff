@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you cite these results, use the versioned benchmark below."
+title: "Drillwise Sound Remote Benchmark"
+authors:
+  - name: Drillwise
+version: 1.0.0
+date-released: 2026-12-04
+repository-code: "https://github.com/wlw-dev/drillwise-sound-remote-benchmark"
+license: AGPL-3.0-only
+preferred-citation:
+  type: report
+  title: "Drillwise Sound Remote Benchmark"
+  authors:
+    - name: Drillwise
+  year: 2026
+  version: 1.0.0
+  url: "https://github.com/wlw-dev/drillwise-sound-remote-benchmark/releases/tag/v1.0.0"

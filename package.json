@@ -1,0 +1,34 @@
+{
+  "name": "drillwise-sound-remote-benchmark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sound:lab": "vite --config scripts/sound-lab/vite.config.mts",
+    "sound:report": "node --experimental-transform-types scripts/sound-lab/report.mjs",
+    "sound:benchmark": "node --experimental-transform-types scripts/sound-lab/suite.mjs",
+    "sound:setup": "node scripts/sound-lab/backend/setup.mjs",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "sound:demo": "node --experimental-transform-types scripts/sound-lab/demo.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "24.19.2",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "essentia.js": "0.1.3",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "license": "AGPL-3.0-only"
+}

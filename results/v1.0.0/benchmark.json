@@ -1,0 +1,4324 @@
+{
+  "versions": {
+    "baseline": "8a75292",
+    "mfcc": "Essentia.js 0.1.3",
+    "scattering": "Kymatio 0.3.0",
+    "soft": "dDTW 0.1.2",
+    "learned": "dDTW 0.1.2",
+    "aubio": "aubio 0.4.9",
+    "find": "find-audio 双向子序列 DTW / 实验版 1",
+    "olaf": "Olaf f6f7cbe",
+    "panako": "Panako 2.1 · PANAKO"
+  },
+  "seed": 20261204,
+  "only": "",
+  "sources": {
+    "nativeImage": "drillwise-sound-lab:aeed15d757a3",
+    "fsdd": "https://github.com/Jakobovski/free-spoken-digit-dataset",
+    "piano": "https://github.com/Tonejs/audio/tree/master/salamander",
+    "objects": "https://github.com/karolpiczak/ESC-50",
+    "guitar": "https://zenodo.org/records/3371780"
+  },
+  "parameters": {
+    "speech": "enroll 0,1; test 10–14; leave-one-speaker-out unknown max ratio",
+    "sampling": "22,050 Hz mono Float32; mix whole WAV before SoundCapture",
+    "noise": {
+      "snrDb": [
+        20,
+        10,
+        0
+      ],
+      "echoDelayMs": 75,
+      "echoSnrDb": 10,
+      "direct": 0.65,
+      "reflection": 0.11,
+      "reflectionSamples": 94
+    },
+    "baseline": "soundDistance; legacy three-action profile uses plugin calibration and matchCommand",
+    "mfcc": "25 ms Hann / 10 ms hop, 1024 FFT, 40 mel, 50–4000 Hz, C1–12, 25% DTW band",
+    "scattering": "8 kHz, J8 Q12, orders 1 and 2, stride 128, log floor 1e-6, 25% DTW band",
+    "find": "dual-window spectrum (Gaussian 2 ms and derivative); FFT 512 / hop 40; 1–9 kHz; bidirectional unanchored DTW, raw accumulated L2, ±7% duration",
+    "aubio": "aubioonset default onset model, output in seconds, measured on segmented cue",
+    "soft": "dDTW SDTW cpu_numba; MSE, gamma=0.1, N normalization, symmetric divergence; MFCC / 10",
+    "learned": "soft parameters with 12 learned feature weights; Adam lr=0.06, three epochs, softplus triplet loss",
+    "olaf": "16 kHz mono; olaf_core store/query; upstream default index parameters",
+    "panako": "Panako 2.1 STRATEGY=PANAKO; independent LMDB per template",
+    "defaults": {
+      "training": "Synthetic groups 0–5 weights 0/1, cutoffs 2/4; FSDD digits 0–5 weights 2/3, cutoffs 4/5",
+      "speakers": [
+        "george",
+        "jackson",
+        "lucas",
+        "nicolas",
+        "theo",
+        "yweweler"
+      ],
+      "triples": 42,
+      "samples": {
+        "baseline": 126,
+        "mfcc": 126,
+        "scattering": 126,
+        "find": 126,
+        "soft": 126,
+        "learned": 126
+      },
+      "weights": [
+        0.6697471141815186,
+        0.8104736804962158,
+        0.8621299266815186,
+        2.6997437477111816,
+        0.6182081699371338,
+        2.170076370239258,
+        1.8572255373001099,
+        0.38212281465530396,
+        0.4837527871131897,
+        0.44725772738456726,
+        0.5617756247520447,
+        0.4374866187572479
+      ],
+      "thresholds": {
+        "baseline": 0.2734291281297085,
+        "mfcc": 6.582620360012687,
+        "scattering": 0.7304133985360949,
+        "find": 342.9873548839741,
+        "soft": 13.727116584777832,
+        "learned": 13.596929550170898
+      }
+    }
+  },
+  "results": {
+    "fsdd": {
+      "baseline": {
+        "protocolHash": "fe4b0839fdb3b7b982a75af6f6b5173794b710e7a314998cd7dce413acdf0b84",
+        "segmentFailures": 0,
+        "known": 270,
+        "unknown": 630,
+        "top1": 234,
+        "correct": 21,
+        "wrong": 0,
+        "miss": 249,
+        "falseTriggers": 2,
+        "thresholds": {
+          "george": 2.029909977119315,
+          "jackson": 2.30870575056193,
+          "lucas": 2.30870575056193,
+          "nicolas": 2.30870575056193,
+          "theo": 2.30870575056193,
+          "yweweler": 2.30870575056193
+        },
+        "failures": [
+          "fsdd/george/012/0/10",
+          "fsdd/george/012/0/11",
+          "fsdd/george/012/0/12",
+          "fsdd/george/012/0/13",
+          "fsdd/george/012/0/14",
+          "fsdd/george/012/1/10",
+          "fsdd/george/012/1/11",
+          "fsdd/george/012/1/12",
+          "fsdd/george/012/1/13",
+          "fsdd/george/012/1/14",
+          "fsdd/george/012/2/10",
+          "fsdd/george/012/2/11",
+          "fsdd/george/012/2/12",
+          "fsdd/george/012/2/13",
+          "fsdd/george/345/3/11",
+          "fsdd/george/345/3/12",
+          "fsdd/george/345/4/10",
+          "fsdd/george/345/4/11",
+          "fsdd/george/345/4/13",
+          "fsdd/george/345/4/14",
+          "fsdd/george/345/5/10",
+          "fsdd/george/345/5/12",
+          "fsdd/george/345/5/13",
+          "fsdd/george/345/5/14",
+          "fsdd/george/345/6/13",
+          "fsdd/george/345/6/14",
+          "fsdd/george/678/6/10",
+          "fsdd/george/678/6/11",
+          "fsdd/george/678/6/12",
+          "fsdd/george/678/7/10",
+          "fsdd/george/678/7/11",
+          "fsdd/george/678/7/12",
+          "fsdd/george/678/7/14",
+          "fsdd/george/678/8/12",
+          "fsdd/jackson/012/0/10",
+          "fsdd/jackson/012/0/11",
+          "fsdd/jackson/012/0/12",
+          "fsdd/jackson/012/0/13",
+          "fsdd/jackson/012/1/12",
+          "fsdd/jackson/012/1/13",
+          "fsdd/jackson/012/1/14",
+          "fsdd/jackson/012/2/10",
+          "fsdd/jackson/012/2/11",
+          "fsdd/jackson/012/2/12",
+          "fsdd/jackson/012/2/13",
+          "fsdd/jackson/012/2/14",
+          "fsdd/jackson/345/3/10",
+          "fsdd/jackson/345/3/11",
+          "fsdd/jackson/345/3/13",
+          "fsdd/jackson/345/3/14",
+          "fsdd/jackson/345/4/10",
+          "fsdd/jackson/345/4/11",
+          "fsdd/jackson/345/4/12",
+          "fsdd/jackson/345/4/13",
+          "fsdd/jackson/345/4/14",
+          "fsdd/jackson/345/5/10",
+          "fsdd/jackson/345/5/11",
+          "fsdd/jackson/345/5/12",
+          "fsdd/jackson/345/5/13",
+          "fsdd/jackson/345/5/14",
+          "fsdd/jackson/678/6/10",
+          "fsdd/jackson/678/6/11",
+          "fsdd/jackson/678/6/12",
+          "fsdd/jackson/678/6/13",
+          "fsdd/jackson/678/6/14",
+          "fsdd/jackson/678/7/10",
+          "fsdd/jackson/678/7/11",
+          "fsdd/jackson/678/7/13",
+          "fsdd/jackson/678/7/14",
+          "fsdd/jackson/678/8/10",
+          "fsdd/jackson/678/8/11",
+          "fsdd/jackson/678/8/12",
+          "fsdd/jackson/678/8/13",
+          "fsdd/jackson/678/8/14",
+          "fsdd/lucas/012/0/10",
+          "fsdd/lucas/012/0/11",
+          "fsdd/lucas/012/0/12",
+          "fsdd/lucas/012/0/13",
+          "fsdd/lucas/012/0/14",
+          "fsdd/lucas/012/1/10",
+          "fsdd/lucas/012/1/11",
+          "fsdd/lucas/012/1/12",
+          "fsdd/lucas/012/1/13",
+          "fsdd/lucas/012/1/14",
+          "fsdd/lucas/012/2/10",
+          "fsdd/lucas/012/2/11",
+          "fsdd/lucas/012/2/12",
+          "fsdd/lucas/012/2/13",
+          "fsdd/lucas/012/2/14",
+          "fsdd/lucas/345/3/10",
+          "fsdd/lucas/345/3/11",
+          "fsdd/lucas/345/3/12",
+          "fsdd/lucas/345/3/13",
+          "fsdd/lucas/345/3/14",
+          "fsdd/lucas/345/4/10",
+          "fsdd/lucas/345/4/11",
+          "fsdd/lucas/345/4/12",
+          "fsdd/lucas/345/4/13",
+          "fsdd/lucas/345/4/14",
+          "fsdd/lucas/345/5/10",
+          "fsdd/lucas/345/5/11",
+          "fsdd/lucas/345/5/12",
+          "fsdd/lucas/345/5/13",
+          "fsdd/lucas/345/5/14",
+          "fsdd/lucas/678/6/10",
+          "fsdd/lucas/678/6/11",
+          "fsdd/lucas/678/6/12",
+          "fsdd/lucas/678/6/13",
+          "fsdd/lucas/678/6/14",
+          "fsdd/lucas/678/7/10",
+          "fsdd/lucas/678/7/11",
+          "fsdd/lucas/678/7/12",
+          "fsdd/lucas/678/7/13",
+          "fsdd/lucas/678/7/14",
+          "fsdd/lucas/678/8/10",
+          "fsdd/lucas/678/8/11",
+          "fsdd/lucas/678/8/12",
+          "fsdd/lucas/678/8/13",
+          "fsdd/lucas/678/8/14",
+          "fsdd/nicolas/012/0/10",
+          "fsdd/nicolas/012/0/11",
+          "fsdd/nicolas/012/0/12",
+          "fsdd/nicolas/012/0/13",
+          "fsdd/nicolas/012/0/14",
+          "fsdd/nicolas/012/1/10",
+          "fsdd/nicolas/012/1/11",
+          "fsdd/nicolas/012/1/12",
+          "fsdd/nicolas/012/1/13",
+          "fsdd/nicolas/012/1/14",
+          "fsdd/nicolas/012/2/10",
+          "fsdd/nicolas/012/2/11",
+          "fsdd/nicolas/012/2/12",
+          "fsdd/nicolas/012/2/13",
+          "fsdd/nicolas/012/2/14",
+          "fsdd/nicolas/345/3/10",
+          "fsdd/nicolas/345/3/11",
+          "fsdd/nicolas/345/3/12",
+          "fsdd/nicolas/345/4/10",
+          "fsdd/nicolas/345/4/11",
+          "fsdd/nicolas/345/4/12",
+          "fsdd/nicolas/345/4/13",
+          "fsdd/nicolas/345/4/14",
+          "fsdd/nicolas/345/5/10",
+          "fsdd/nicolas/345/5/11",
+          "fsdd/nicolas/345/5/12",
+          "fsdd/nicolas/345/5/13",
+          "fsdd/nicolas/345/5/14",
+          "fsdd/nicolas/678/6/10",
+          "fsdd/nicolas/678/6/11",
+          "fsdd/nicolas/678/6/12",
+          "fsdd/nicolas/678/6/13",
+          "fsdd/nicolas/678/6/14",
+          "fsdd/nicolas/678/7/10",
+          "fsdd/nicolas/678/7/11",
+          "fsdd/nicolas/678/7/12",
+          "fsdd/nicolas/678/7/14",
+          "fsdd/nicolas/678/8/10",
+          "fsdd/nicolas/678/8/11",
+          "fsdd/nicolas/678/8/12",
+          "fsdd/nicolas/678/8/13",
+          "fsdd/nicolas/678/8/14",
+          "fsdd/theo/012/0/10",
+          "fsdd/theo/012/0/11",
+          "fsdd/theo/012/0/12",
+          "fsdd/theo/012/0/13",
+          "fsdd/theo/012/0/14",
+          "fsdd/theo/012/1/10",
+          "fsdd/theo/012/1/11",
+          "fsdd/theo/012/1/12",
+          "fsdd/theo/012/1/13",
+          "fsdd/theo/012/1/14",
+          "fsdd/theo/012/2/10",
+          "fsdd/theo/012/2/11",
+          "fsdd/theo/012/2/12",
+          "fsdd/theo/012/2/13",
+          "fsdd/theo/012/2/14",
+          "fsdd/theo/345/3/10",
+          "fsdd/theo/345/3/11",
+          "fsdd/theo/345/3/12",
+          "fsdd/theo/345/3/13",
+          "fsdd/theo/345/3/14",
+          "fsdd/theo/345/4/10",
+          "fsdd/theo/345/4/11",
+          "fsdd/theo/345/4/12",
+          "fsdd/theo/345/4/13",
+          "fsdd/theo/345/4/14",
+          "fsdd/theo/345/5/10",
+          "fsdd/theo/345/5/11",
+          "fsdd/theo/345/5/12",
+          "fsdd/theo/345/5/13",
+          "fsdd/theo/345/5/14",
+          "fsdd/theo/678/6/10",
+          "fsdd/theo/678/6/11",
+          "fsdd/theo/678/6/12",
+          "fsdd/theo/678/6/13",
+          "fsdd/theo/678/6/14",
+          "fsdd/theo/678/7/10",
+          "fsdd/theo/678/7/11",
+          "fsdd/theo/678/7/12",
+          "fsdd/theo/678/7/13",
+          "fsdd/theo/678/7/14",
+          "fsdd/theo/678/8/10",
+          "fsdd/theo/678/8/11",
+          "fsdd/theo/678/8/12",
+          "fsdd/theo/678/8/13",
+          "fsdd/theo/678/8/14",
+          "fsdd/yweweler/012/0/10",
+          "fsdd/yweweler/012/0/11",
+          "fsdd/yweweler/012/0/12",
+          "fsdd/yweweler/012/0/13",
+          "fsdd/yweweler/012/0/14",
+          "fsdd/yweweler/012/1/10",
+          "fsdd/yweweler/012/1/11",
+          "fsdd/yweweler/012/1/12",
+          "fsdd/yweweler/012/1/13",
+          "fsdd/yweweler/012/1/14",
+          "fsdd/yweweler/012/2/10",
+          "fsdd/yweweler/012/2/11",
+          "fsdd/yweweler/012/2/12",
+          "fsdd/yweweler/012/2/13",
+          "fsdd/yweweler/012/2/14",
+          "fsdd/yweweler/345/3/10",
+          "fsdd/yweweler/345/3/11",
+          "fsdd/yweweler/345/3/12",
+          "fsdd/yweweler/345/3/13",
+          "fsdd/yweweler/345/3/14",
+          "fsdd/yweweler/345/4/10",
+          "fsdd/yweweler/345/4/11",
+          "fsdd/yweweler/345/4/12",
+          "fsdd/yweweler/345/4/13",
+          "fsdd/yweweler/345/4/14",
+          "fsdd/yweweler/345/5/10",
+          "fsdd/yweweler/345/5/11",
+          "fsdd/yweweler/345/5/12",
+          "fsdd/yweweler/345/5/13",
+          "fsdd/yweweler/345/5/14",
+          "fsdd/yweweler/678/6/10",
+          "fsdd/yweweler/678/6/11",
+          "fsdd/yweweler/678/6/12",
+          "fsdd/yweweler/678/6/13",
+          "fsdd/yweweler/678/6/14",
+          "fsdd/yweweler/678/7/10",
+          "fsdd/yweweler/678/7/11",
+          "fsdd/yweweler/678/7/12",
+          "fsdd/yweweler/678/7/13",
+          "fsdd/yweweler/678/7/14",
+          "fsdd/yweweler/678/8/10",
+          "fsdd/yweweler/678/8/11",
+          "fsdd/yweweler/678/8/12",
+          "fsdd/yweweler/678/8/13",
+          "fsdd/yweweler/678/8/14"
+        ]
+      },
+      "mfcc": {
+        "protocolHash": "fe4b0839fdb3b7b982a75af6f6b5173794b710e7a314998cd7dce413acdf0b84",
+        "segmentFailures": 0,
+        "known": 270,
+        "unknown": 630,
+        "top1": 268,
+        "correct": 32,
+        "wrong": 0,
+        "miss": 238,
+        "falseTriggers": 4,
+        "thresholds": {
+          "george": 1.8764647720588035,
+          "jackson": 1.8764647720588035,
+          "lucas": 1.8764647720588035,
+          "nicolas": 1.8764647720588035,
+          "theo": 1.8764647720588035,
+          "yweweler": 1.7932128927268745
+        },
+        "failures": [
+          "fsdd/george/012/0/10",
+          "fsdd/george/012/0/11",
+          "fsdd/george/012/0/12",
+          "fsdd/george/012/0/13",
+          "fsdd/george/012/0/14",
+          "fsdd/george/012/1/10",
+          "fsdd/george/012/1/11",
+          "fsdd/george/012/1/12",
+          "fsdd/george/012/1/13",
+          "fsdd/george/012/1/14",
+          "fsdd/george/012/2/10",
+          "fsdd/george/012/2/11",
+          "fsdd/george/012/2/12",
+          "fsdd/george/012/2/13",
+          "fsdd/george/012/2/14",
+          "fsdd/george/345/3/10",
+          "fsdd/george/345/3/11",
+          "fsdd/george/345/3/12",
+          "fsdd/george/345/3/13",
+          "fsdd/george/345/3/14",
+          "fsdd/george/345/4/10",
+          "fsdd/george/345/4/11",
+          "fsdd/george/345/4/13",
+          "fsdd/george/345/4/14",
+          "fsdd/george/345/5/10",
+          "fsdd/george/345/5/11",
+          "fsdd/george/345/5/12",
+          "fsdd/george/345/5/13",
+          "fsdd/george/345/5/14",
+          "fsdd/george/678/6/10",
+          "fsdd/george/678/6/11",
+          "fsdd/george/678/6/12",
+          "fsdd/george/678/6/13",
+          "fsdd/george/678/6/14",
+          "fsdd/george/678/7/12",
+          "fsdd/george/678/7/13",
+          "fsdd/george/678/7/14",
+          "fsdd/george/678/8/10",
+          "fsdd/george/678/8/11",
+          "fsdd/george/678/8/12",
+          "fsdd/george/678/8/13",
+          "fsdd/george/678/8/14",
+          "fsdd/jackson/012/0/10",
+          "fsdd/jackson/012/0/11",
+          "fsdd/jackson/012/0/12",
+          "fsdd/jackson/012/0/13",
+          "fsdd/jackson/012/0/14",
+          "fsdd/jackson/012/1/10",
+          "fsdd/jackson/012/1/11",
+          "fsdd/jackson/012/1/12",
+          "fsdd/jackson/012/1/13",
+          "fsdd/jackson/012/1/14",
+          "fsdd/jackson/012/2/10",
+          "fsdd/jackson/012/2/11",
+          "fsdd/jackson/012/2/12",
+          "fsdd/jackson/012/2/13",
+          "fsdd/jackson/012/2/14",
+          "fsdd/jackson/345/3/10",
+          "fsdd/jackson/345/3/11",
+          "fsdd/jackson/345/3/13",
+          "fsdd/jackson/345/3/14",
+          "fsdd/jackson/345/4/10",
+          "fsdd/jackson/345/4/11",
+          "fsdd/jackson/345/4/12",
+          "fsdd/jackson/345/4/13",
+          "fsdd/jackson/345/4/14",
+          "fsdd/jackson/345/5/10",
+          "fsdd/jackson/345/5/11",
+          "fsdd/jackson/345/5/13",
+          "fsdd/jackson/345/5/14",
+          "fsdd/jackson/678/6/10",
+          "fsdd/jackson/678/6/11",
+          "fsdd/jackson/678/6/12",
+          "fsdd/jackson/678/6/13",
+          "fsdd/jackson/678/6/14",
+          "fsdd/jackson/678/7/10",
+          "fsdd/jackson/678/7/11",
+          "fsdd/jackson/678/7/13",
+          "fsdd/jackson/678/7/14",
+          "fsdd/jackson/678/8/10",
+          "fsdd/jackson/678/8/11",
+          "fsdd/jackson/678/8/13",
+          "fsdd/lucas/012/0/10",
+          "fsdd/lucas/012/0/11",
+          "fsdd/lucas/012/0/12",
+          "fsdd/lucas/012/0/13",
+          "fsdd/lucas/012/0/14",
+          "fsdd/lucas/012/1/13",
+          "fsdd/lucas/012/1/14",
+          "fsdd/lucas/012/2/10",
+          "fsdd/lucas/012/2/11",
+          "fsdd/lucas/012/2/12",
+          "fsdd/lucas/012/2/13",
+          "fsdd/lucas/012/2/14",
+          "fsdd/lucas/345/3/10",
+          "fsdd/lucas/345/3/11",
+          "fsdd/lucas/345/3/12",
+          "fsdd/lucas/345/3/13",
+          "fsdd/lucas/345/3/14",
+          "fsdd/lucas/345/4/10",
+          "fsdd/lucas/345/4/11",
+          "fsdd/lucas/345/4/12",
+          "fsdd/lucas/345/5/12",
+          "fsdd/lucas/345/5/13",
+          "fsdd/lucas/345/5/14",
+          "fsdd/lucas/678/6/10",
+          "fsdd/lucas/678/6/11",
+          "fsdd/lucas/678/6/12",
+          "fsdd/lucas/678/6/13",
+          "fsdd/lucas/678/6/14",
+          "fsdd/lucas/678/7/10",
+          "fsdd/lucas/678/7/11",
+          "fsdd/lucas/678/7/12",
+          "fsdd/lucas/678/7/13",
+          "fsdd/lucas/678/7/14",
+          "fsdd/lucas/678/8/10",
+          "fsdd/lucas/678/8/11",
+          "fsdd/lucas/678/8/12",
+          "fsdd/lucas/678/8/13",
+          "fsdd/lucas/678/8/14",
+          "fsdd/nicolas/012/0/10",
+          "fsdd/nicolas/012/0/11",
+          "fsdd/nicolas/012/0/12",
+          "fsdd/nicolas/012/0/13",
+          "fsdd/nicolas/012/0/14",
+          "fsdd/nicolas/012/1/10",
+          "fsdd/nicolas/012/1/11",
+          "fsdd/nicolas/012/1/12",
+          "fsdd/nicolas/012/1/13",
+          "fsdd/nicolas/012/1/14",
+          "fsdd/nicolas/012/2/10",
+          "fsdd/nicolas/012/2/11",
+          "fsdd/nicolas/012/2/12",
+          "fsdd/nicolas/012/2/13",
+          "fsdd/nicolas/012/2/14",
+          "fsdd/nicolas/345/3/10",
+          "fsdd/nicolas/345/3/11",
+          "fsdd/nicolas/345/3/12",
+          "fsdd/nicolas/345/3/14",
+          "fsdd/nicolas/345/4/10",
+          "fsdd/nicolas/345/4/11",
+          "fsdd/nicolas/345/4/12",
+          "fsdd/nicolas/345/4/13",
+          "fsdd/nicolas/345/4/14",
+          "fsdd/nicolas/345/5/10",
+          "fsdd/nicolas/345/5/11",
+          "fsdd/nicolas/345/5/12",
+          "fsdd/nicolas/345/5/13",
+          "fsdd/nicolas/345/5/14",
+          "fsdd/nicolas/678/6/10",
+          "fsdd/nicolas/678/6/11",
+          "fsdd/nicolas/678/6/12",
+          "fsdd/nicolas/678/6/13",
+          "fsdd/nicolas/678/6/14",
+          "fsdd/nicolas/678/7/10",
+          "fsdd/nicolas/678/7/11",
+          "fsdd/nicolas/678/7/12",
+          "fsdd/nicolas/678/7/13",
+          "fsdd/nicolas/678/7/14",
+          "fsdd/nicolas/678/8/10",
+          "fsdd/nicolas/678/8/11",
+          "fsdd/nicolas/678/8/12",
+          "fsdd/nicolas/678/8/13",
+          "fsdd/nicolas/678/8/14",
+          "fsdd/theo/012/0/10",
+          "fsdd/theo/012/0/11",
+          "fsdd/theo/012/0/12",
+          "fsdd/theo/012/0/13",
+          "fsdd/theo/012/0/14",
+          "fsdd/theo/012/1/11",
+          "fsdd/theo/012/1/13",
+          "fsdd/theo/012/2/10",
+          "fsdd/theo/012/2/11",
+          "fsdd/theo/012/2/12",
+          "fsdd/theo/012/2/13",
+          "fsdd/theo/012/2/14",
+          "fsdd/theo/345/3/12",
+          "fsdd/theo/345/4/10",
+          "fsdd/theo/345/4/11",
+          "fsdd/theo/345/4/13",
+          "fsdd/theo/345/4/14",
+          "fsdd/theo/678/6/10",
+          "fsdd/theo/678/6/11",
+          "fsdd/theo/678/6/12",
+          "fsdd/theo/678/6/13",
+          "fsdd/theo/678/6/14",
+          "fsdd/theo/678/7/10",
+          "fsdd/theo/678/7/11",
+          "fsdd/theo/678/7/12",
+          "fsdd/theo/678/7/13",
+          "fsdd/theo/678/7/14",
+          "fsdd/theo/678/8/10",
+          "fsdd/theo/678/8/11",
+          "fsdd/theo/678/8/12",
+          "fsdd/theo/678/8/13",
+          "fsdd/theo/678/8/14",
+          "fsdd/yweweler/012/0/10",
+          "fsdd/yweweler/012/0/11",
+          "fsdd/yweweler/012/0/12",
+          "fsdd/yweweler/012/0/13",
+          "fsdd/yweweler/012/0/14",
+          "fsdd/yweweler/012/1/10",
+          "fsdd/yweweler/012/1/11",
+          "fsdd/yweweler/012/1/12",
+          "fsdd/yweweler/012/1/13",
+          "fsdd/yweweler/012/1/14",
+          "fsdd/yweweler/012/2/10",
+          "fsdd/yweweler/012/2/11",
+          "fsdd/yweweler/012/2/12",
+          "fsdd/yweweler/012/2/13",
+          "fsdd/yweweler/012/2/14",
+          "fsdd/yweweler/345/3/11",
+          "fsdd/yweweler/345/3/14",
+          "fsdd/yweweler/345/4/10",
+          "fsdd/yweweler/345/4/11",
+          "fsdd/yweweler/345/4/12",
+          "fsdd/yweweler/345/4/13",
+          "fsdd/yweweler/345/4/14",
+          "fsdd/yweweler/345/5/10",
+          "fsdd/yweweler/345/5/11",
+          "fsdd/yweweler/345/5/12",
+          "fsdd/yweweler/345/5/13",
+          "fsdd/yweweler/345/5/14",
+          "fsdd/yweweler/345/8/10",
+          "fsdd/yweweler/345/8/11",
+          "fsdd/yweweler/345/8/12",
+          "fsdd/yweweler/345/8/13",
+          "fsdd/yweweler/678/6/10",
+          "fsdd/yweweler/678/6/11",
+          "fsdd/yweweler/678/6/12",
+          "fsdd/yweweler/678/6/13",
+          "fsdd/yweweler/678/6/14",
+          "fsdd/yweweler/678/7/10",
+          "fsdd/yweweler/678/7/11",
+          "fsdd/yweweler/678/7/12",
+          "fsdd/yweweler/678/7/13",
+          "fsdd/yweweler/678/7/14",
+          "fsdd/yweweler/678/8/10",
+          "fsdd/yweweler/678/8/11",
+          "fsdd/yweweler/678/8/12",
+          "fsdd/yweweler/678/8/13",
+          "fsdd/yweweler/678/8/14"
+        ]
+      },
+      "scattering": {
+        "protocolHash": "fe4b0839fdb3b7b982a75af6f6b5173794b710e7a314998cd7dce413acdf0b84",
+        "segmentFailures": 0,
+        "known": 270,
+        "unknown": 630,
+        "top1": 260,
+        "correct": 42,
+        "wrong": 0,
+        "miss": 228,
+        "falseTriggers": 2,
+        "thresholds": {
+          "george": 1.7301482176270604,
+          "jackson": 1.7638431842965019,
+          "lucas": 1.7638431842965019,
+          "nicolas": 1.7638431842965019,
+          "theo": 1.7638431842965019,
+          "yweweler": 1.7638431842965019
+        },
+        "failures": [
+          "fsdd/george/012/0/10",
+          "fsdd/george/012/0/11",
+          "fsdd/george/012/0/12",
+          "fsdd/george/012/0/13",
+          "fsdd/george/012/0/14",
+          "fsdd/george/012/1/11",
+          "fsdd/george/012/1/12",
+          "fsdd/george/012/1/13",
+          "fsdd/george/012/1/14",
+          "fsdd/george/012/2/10",
+          "fsdd/george/012/2/11",
+          "fsdd/george/012/2/13",
+          "fsdd/george/345/3/10",
+          "fsdd/george/345/3/11",
+          "fsdd/george/345/3/12",
+          "fsdd/george/345/4/10",
+          "fsdd/george/345/4/11",
+          "fsdd/george/345/4/13",
+          "fsdd/george/345/4/14",
+          "fsdd/george/345/5/10",
+          "fsdd/george/345/5/12",
+          "fsdd/george/345/5/13",
+          "fsdd/george/345/6/13",
+          "fsdd/george/345/6/14",
+          "fsdd/george/678/6/10",
+          "fsdd/george/678/6/11",
+          "fsdd/george/678/6/12",
+          "fsdd/george/678/6/13",
+          "fsdd/george/678/6/14",
+          "fsdd/george/678/8/10",
+          "fsdd/george/678/8/11",
+          "fsdd/george/678/8/12",
+          "fsdd/george/678/8/14",
+          "fsdd/jackson/012/0/10",
+          "fsdd/jackson/012/0/11",
+          "fsdd/jackson/012/0/12",
+          "fsdd/jackson/012/0/13",
+          "fsdd/jackson/012/0/14",
+          "fsdd/jackson/012/1/10",
+          "fsdd/jackson/012/1/11",
+          "fsdd/jackson/012/1/12",
+          "fsdd/jackson/012/1/13",
+          "fsdd/jackson/012/1/14",
+          "fsdd/jackson/012/2/10",
+          "fsdd/jackson/012/2/11",
+          "fsdd/jackson/012/2/12",
+          "fsdd/jackson/012/2/14",
+          "fsdd/jackson/345/3/10",
+          "fsdd/jackson/345/3/11",
+          "fsdd/jackson/345/3/13",
+          "fsdd/jackson/345/3/14",
+          "fsdd/jackson/345/4/10",
+          "fsdd/jackson/345/4/11",
+          "fsdd/jackson/345/4/12",
+          "fsdd/jackson/345/4/13",
+          "fsdd/jackson/345/4/14",
+          "fsdd/jackson/345/5/10",
+          "fsdd/jackson/345/5/11",
+          "fsdd/jackson/345/5/13",
+          "fsdd/jackson/345/5/14",
+          "fsdd/jackson/678/6/10",
+          "fsdd/jackson/678/6/11",
+          "fsdd/jackson/678/6/12",
+          "fsdd/jackson/678/6/13",
+          "fsdd/jackson/678/6/14",
+          "fsdd/jackson/678/7/10",
+          "fsdd/jackson/678/7/11",
+          "fsdd/jackson/678/7/13",
+          "fsdd/jackson/678/7/14",
+          "fsdd/jackson/678/8/10",
+          "fsdd/jackson/678/8/11",
+          "fsdd/jackson/678/8/13",
+          "fsdd/lucas/012/0/10",
+          "fsdd/lucas/012/0/11",
+          "fsdd/lucas/012/0/12",
+          "fsdd/lucas/012/0/13",
+          "fsdd/lucas/012/0/14",
+          "fsdd/lucas/012/1/10",
+          "fsdd/lucas/012/2/10",
+          "fsdd/lucas/012/2/11",
+          "fsdd/lucas/012/2/12",
+          "fsdd/lucas/012/2/13",
+          "fsdd/lucas/012/2/14",
+          "fsdd/lucas/345/3/10",
+          "fsdd/lucas/345/3/11",
+          "fsdd/lucas/345/3/12",
+          "fsdd/lucas/345/3/13",
+          "fsdd/lucas/345/3/14",
+          "fsdd/lucas/345/4/10",
+          "fsdd/lucas/345/4/11",
+          "fsdd/lucas/345/4/12",
+          "fsdd/lucas/345/4/14",
+          "fsdd/lucas/345/5/10",
+          "fsdd/lucas/345/5/11",
+          "fsdd/lucas/345/5/12",
+          "fsdd/lucas/345/5/13",
+          "fsdd/lucas/345/5/14",
+          "fsdd/lucas/678/6/10",
+          "fsdd/lucas/678/6/11",
+          "fsdd/lucas/678/6/12",
+          "fsdd/lucas/678/6/13",
+          "fsdd/lucas/678/6/14",
+          "fsdd/lucas/678/7/11",
+          "fsdd/lucas/678/7/12",
+          "fsdd/lucas/678/7/13",
+          "fsdd/lucas/678/7/14",
+          "fsdd/lucas/678/8/10",
+          "fsdd/lucas/678/8/13",
+          "fsdd/lucas/678/8/14",
+          "fsdd/nicolas/012/0/10",
+          "fsdd/nicolas/012/0/11",
+          "fsdd/nicolas/012/0/12",
+          "fsdd/nicolas/012/0/13",
+          "fsdd/nicolas/012/0/14",
+          "fsdd/nicolas/012/1/10",
+          "fsdd/nicolas/012/1/12",
+          "fsdd/nicolas/012/1/13",
+          "fsdd/nicolas/012/1/14",
+          "fsdd/nicolas/012/2/10",
+          "fsdd/nicolas/012/2/11",
+          "fsdd/nicolas/012/2/12",
+          "fsdd/nicolas/012/2/13",
+          "fsdd/nicolas/012/2/14",
+          "fsdd/nicolas/345/3/11",
+          "fsdd/nicolas/345/3/12",
+          "fsdd/nicolas/345/4/10",
+          "fsdd/nicolas/345/4/11",
+          "fsdd/nicolas/345/4/12",
+          "fsdd/nicolas/345/4/13",
+          "fsdd/nicolas/345/4/14",
+          "fsdd/nicolas/345/5/11",
+          "fsdd/nicolas/345/5/12",
+          "fsdd/nicolas/345/5/13",
+          "fsdd/nicolas/345/5/14",
+          "fsdd/nicolas/678/6/10",
+          "fsdd/nicolas/678/6/11",
+          "fsdd/nicolas/678/6/12",
+          "fsdd/nicolas/678/6/13",
+          "fsdd/nicolas/678/6/14",
+          "fsdd/nicolas/678/7/10",
+          "fsdd/nicolas/678/7/11",
+          "fsdd/nicolas/678/7/12",
+          "fsdd/nicolas/678/7/13",
+          "fsdd/nicolas/678/7/14",
+          "fsdd/nicolas/678/8/10",
+          "fsdd/nicolas/678/8/11",
+          "fsdd/nicolas/678/8/12",
+          "fsdd/nicolas/678/8/13",
+          "fsdd/nicolas/678/8/14",
+          "fsdd/theo/012/0/12",
+          "fsdd/theo/012/0/13",
+          "fsdd/theo/012/1/10",
+          "fsdd/theo/012/1/11",
+          "fsdd/theo/012/1/12",
+          "fsdd/theo/012/1/13",
+          "fsdd/theo/012/2/11",
+          "fsdd/theo/012/2/12",
+          "fsdd/theo/012/2/13",
+          "fsdd/theo/012/2/14",
+          "fsdd/theo/345/3/10",
+          "fsdd/theo/345/3/11",
+          "fsdd/theo/345/3/12",
+          "fsdd/theo/345/3/13",
+          "fsdd/theo/345/3/14",
+          "fsdd/theo/345/4/10",
+          "fsdd/theo/345/4/11",
+          "fsdd/theo/345/4/12",
+          "fsdd/theo/345/4/13",
+          "fsdd/theo/345/4/14",
+          "fsdd/theo/345/5/10",
+          "fsdd/theo/345/5/11",
+          "fsdd/theo/345/5/12",
+          "fsdd/theo/345/5/13",
+          "fsdd/theo/345/5/14",
+          "fsdd/theo/678/6/11",
+          "fsdd/theo/678/6/12",
+          "fsdd/theo/678/6/13",
+          "fsdd/theo/678/6/14",
+          "fsdd/theo/678/7/10",
+          "fsdd/theo/678/7/11",
+          "fsdd/theo/678/7/12",
+          "fsdd/theo/678/7/13",
+          "fsdd/theo/678/7/14",
+          "fsdd/theo/678/8/10",
+          "fsdd/theo/678/8/11",
+          "fsdd/theo/678/8/12",
+          "fsdd/theo/678/8/13",
+          "fsdd/theo/678/8/14",
+          "fsdd/yweweler/012/0/10",
+          "fsdd/yweweler/012/0/11",
+          "fsdd/yweweler/012/0/12",
+          "fsdd/yweweler/012/0/13",
+          "fsdd/yweweler/012/0/14",
+          "fsdd/yweweler/012/1/10",
+          "fsdd/yweweler/012/1/11",
+          "fsdd/yweweler/012/1/12",
+          "fsdd/yweweler/012/1/13",
+          "fsdd/yweweler/012/1/14",
+          "fsdd/yweweler/012/2/10",
+          "fsdd/yweweler/012/2/11",
+          "fsdd/yweweler/012/2/12",
+          "fsdd/yweweler/012/2/13",
+          "fsdd/yweweler/012/2/14",
+          "fsdd/yweweler/345/3/13",
+          "fsdd/yweweler/345/3/14",
+          "fsdd/yweweler/345/4/10",
+          "fsdd/yweweler/345/4/11",
+          "fsdd/yweweler/345/4/12",
+          "fsdd/yweweler/345/4/13",
+          "fsdd/yweweler/345/4/14",
+          "fsdd/yweweler/345/5/10",
+          "fsdd/yweweler/345/5/11",
+          "fsdd/yweweler/345/5/12",
+          "fsdd/yweweler/345/5/13",
+          "fsdd/yweweler/345/5/14",
+          "fsdd/yweweler/678/6/10",
+          "fsdd/yweweler/678/6/11",
+          "fsdd/yweweler/678/6/12",
+          "fsdd/yweweler/678/6/13",
+          "fsdd/yweweler/678/6/14",
+          "fsdd/yweweler/678/7/10",
+          "fsdd/yweweler/678/7/11",
+          "fsdd/yweweler/678/7/12",
+          "fsdd/yweweler/678/7/13",
+          "fsdd/yweweler/678/7/14",
+          "fsdd/yweweler/678/8/10",
+          "fsdd/yweweler/678/8/11",
+          "fsdd/yweweler/678/8/12",
+          "fsdd/yweweler/678/8/13",
+          "fsdd/yweweler/678/8/14"
+        ]
+      }
+    },
+    "instruments": {
+      "piano": {
+        "baseline": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        },
+        "mfcc": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        },
+        "scattering": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        }
+      },
+      "objects": {
+        "baseline": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        },
+        "mfcc": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        },
+        "scattering": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        }
+      },
+      "rhythm": {
+        "baseline": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        },
+        "mfcc": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        },
+        "scattering": {
+          "top1": 9,
+          "total": 9,
+          "failures": []
+        }
+      }
+    },
+    "guitar": {
+      "correct": 15,
+      "missed": 3,
+      "wrongAction": 0,
+      "failures": [
+        "guitar/strum/1/0.245/2",
+        "guitar/strum/1/0.245/3",
+        "guitar/strum/2/0.245/3"
+      ],
+      "backgroundClips": 94,
+      "falseTriggers": 0,
+      "duplicateStrums": {
+        "pairs": 6441,
+        "accepted": 0
+      },
+      "woodKnocks": {
+        "taps": [
+          "pause",
+          "pause",
+          "pause",
+          "pause"
+        ],
+        "strummed": [
+          "next",
+          "next",
+          null
+        ],
+        "backgroundClips": 94,
+        "falseTriggers": 0,
+        "playback": [
+          {
+            "delayMs": 0,
+            "attenuationDb": null,
+            "processingMs": 55,
+            "cleanedHitsMs": [
+              8011
+            ],
+            "rawHitsMs": []
+          },
+          {
+            "delayMs": 75,
+            "attenuationDb": null,
+            "processingMs": 54,
+            "cleanedHitsMs": [
+              8011
+            ],
+            "rawHitsMs": []
+          },
+          {
+            "delayMs": 159,
+            "attenuationDb": null,
+            "processingMs": 51,
+            "cleanedHitsMs": [
+              8011
+            ],
+            "rawHitsMs": []
+          }
+        ]
+      },
+      "playback": {
+        "tone": [
+          {
+            "delayMs": 0,
+            "attenuationDb": null,
+            "processingMs": 64,
+            "cleanedHitsMs": [
+              7686
+            ],
+            "rawHitsMs": []
+          },
+          {
+            "delayMs": 75,
+            "attenuationDb": null,
+            "processingMs": 52,
+            "cleanedHitsMs": [
+              7686
+            ],
+            "rawHitsMs": []
+          },
+          {
+            "delayMs": 159,
+            "attenuationDb": null,
+            "processingMs": 51,
+            "cleanedHitsMs": [
+              7686
+            ],
+            "rawHitsMs": []
+          }
+        ],
+        "strum": [
+          {
+            "delayMs": 0,
+            "attenuationDb": null,
+            "processingMs": 55,
+            "cleanedHitsMs": [
+              7802
+            ],
+            "rawHitsMs": []
+          },
+          {
+            "delayMs": 75,
+            "attenuationDb": null,
+            "processingMs": 55,
+            "cleanedHitsMs": [
+              7802
+            ],
+            "rawHitsMs": []
+          },
+          {
+            "delayMs": 159,
+            "attenuationDb": null,
+            "processingMs": 52,
+            "cleanedHitsMs": [
+              7802
+            ],
+            "rawHitsMs": []
+          }
+        ]
+      }
+    },
+    "legacy": [
+      "next-1.wav 起音 2 下，音量起伏 2 次，起音时间(ms) [ 23, 163 ] 相对强度 [ 0.52, 1 ]",
+      "next-2.wav 起音 2 下，音量起伏 2 次，起音时间(ms) [ 0, 163 ] 相对强度 [ 0.46, 1 ]",
+      "next-test.wav 起音 2 下，音量起伏 2 次，起音时间(ms) [ 0, 163 ] 相对强度 [ 0.57, 1 ]",
+      "previous-1.wav 起音 3 下，音量起伏 3 次，起音时间(ms) [ 0, 186, 348 ] 相对强度 [ 0.78, 1, 0.82 ]",
+      "previous-2.wav 起音 3 下，音量起伏 3 次，起音时间(ms) [ 0, 163, 325 ] 相对强度 [ 0.43, 0.37, 1 ]",
+      "previous-test.wav 起音 3 下，音量起伏 3 次，起音时间(ms) [ 0, 163, 325 ] 相对强度 [ 0.44, 0.48, 1 ]",
+      "pause-1.wav 起音 2 下，音量起伏 2 次，起音时间(ms) [ 0, 186 ] 相对强度 [ 0.37, 1 ]",
+      "pause-2.wav 起音 2 下，音量起伏 2 次，起音时间(ms) [ 23, 232 ] 相对强度 [ 0.74, 1 ]",
+      "pause-test.wav 起音 2 下，音量起伏 2 次，起音时间(ms) [ 0, 232 ] 相对强度 [ 0.64, 1 ]",
+      "下一句和上一句可以区分。",
+      "下一句和暂停／继续可以区分。",
+      "上一句和暂停／继续可以区分。",
+      "next-test.wav 期望 下一句 实际 下一句",
+      "previous-test.wav 期望 上一句 实际 上一句",
+      "pause-test.wav 期望 暂停／继续 实际 暂停／继续",
+      "轮流留一遍验证，3 轮中有 0 轮校准被拒。其余试录正确 9 段，错触 0 段，漏识 0 段。"
+    ],
+    "background": {
+      "clips": 248,
+      "falseTriggers": 0,
+      "echoFalseTriggers": 0,
+      "failures": [],
+      "pauseContinue": [
+        {
+          "action": "pause",
+          "ms": 4969
+        },
+        {
+          "action": "continue",
+          "ms": 7988
+        }
+      ]
+    },
+    "repeats": {
+      "summary": {
+        "baseline": {
+          "correct": [
+            3,
+            3
+          ],
+          "falseTriggers": [
+            0,
+            6
+          ],
+          "diagnostics": 0,
+          "errors": 0
+        },
+        "mfcc": {
+          "correct": [
+            3,
+            3
+          ],
+          "falseTriggers": [
+            2,
+            6
+          ],
+          "diagnostics": 0,
+          "errors": 0
+        },
+        "scattering": {
+          "correct": [
+            3,
+            3
+          ],
+          "falseTriggers": [
+            2,
+            6
+          ],
+          "diagnostics": 0,
+          "errors": 0
+        },
+        "find": {
+          "correct": [
+            1,
+            3
+          ],
+          "falseTriggers": [
+            0,
+            6
+          ],
+          "diagnostics": 0,
+          "errors": 0
+        },
+        "aubio": {
+          "correct": [
+            0,
+            0
+          ],
+          "falseTriggers": [
+            0,
+            0
+          ],
+          "diagnostics": 9,
+          "errors": 0
+        },
+        "soft": {
+          "correct": [
+            3,
+            3
+          ],
+          "falseTriggers": [
+            2,
+            6
+          ],
+          "diagnostics": 0,
+          "errors": 0
+        },
+        "learned": {
+          "correct": [
+            3,
+            3
+          ],
+          "falseTriggers": [
+            2,
+            6
+          ],
+          "diagnostics": 0,
+          "errors": 0
+        },
+        "olaf": {
+          "correct": [
+            0,
+            3
+          ],
+          "falseTriggers": [
+            0,
+            6
+          ],
+          "diagnostics": 0,
+          "errors": 0
+        },
+        "panako": {
+          "correct": [
+            0,
+            3
+          ],
+          "falseTriggers": [
+            0,
+            6
+          ],
+          "diagnostics": 0,
+          "errors": 0
+        }
+      },
+      "rows": [
+        {
+          "id": "repeats/next/next/baseline",
+          "algorithm": "baseline",
+          "expected": true,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.1420949344718665,
+            "threshold": 0.2734291281297085,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 0.8
+          }
+        },
+        {
+          "id": "repeats/next/next/mfcc",
+          "algorithm": "mfcc",
+          "expected": true,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.2503732355984285,
+            "threshold": 6.582620360012687,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 20.6
+          }
+        },
+        {
+          "id": "repeats/next/next/scattering",
+          "algorithm": "scattering",
+          "expected": true,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.3658124778517773,
+            "threshold": 0.7304133985360949,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 125.5
+          }
+        },
+        {
+          "id": "repeats/next/next/find",
+          "algorithm": "find",
+          "expected": true,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 384.67470282400393,
+            "eligible": true,
+            "range": [
+              2.240725623582766,
+              2.5890249433106574
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 517.7
+          }
+        },
+        {
+          "id": "repeats/next/next/aubio",
+          "algorithm": "aubio",
+          "expected": true,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.077687,
+              0.246893
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2089795918367347
+            ],
+            "duration": 0.37151927437641724,
+            "outcome": "diagnostic",
+            "reason": "aubio 3 下，插件 2 下",
+            "ms": 23.6
+          }
+        },
+        {
+          "id": "repeats/next/next/soft",
+          "algorithm": "soft",
+          "expected": true,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.465464115142822,
+            "threshold": 13.727116584777832,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 5883.5
+          }
+        },
+        {
+          "id": "repeats/next/next/learned",
+          "algorithm": "learned",
+          "expected": true,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 5.914915084838867,
+            "threshold": 13.596929550170898,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 14.2
+          }
+        },
+        {
+          "id": "repeats/next/next/olaf",
+          "algorithm": "olaf",
+          "expected": true,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+            "outcome": "miss",
+            "ms": 23.5
+          }
+        },
+        {
+          "id": "repeats/next/next/panako",
+          "algorithm": "panako",
+          "expected": true,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 608.9
+          }
+        },
+        {
+          "id": "repeats/next/previous/baseline",
+          "algorithm": "baseline",
+          "expected": false,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 1,
+            "threshold": 0.2734291281297085,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0.6
+          }
+        },
+        {
+          "id": "repeats/next/previous/mfcc",
+          "algorithm": "mfcc",
+          "expected": false,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.279856236909833,
+            "threshold": 6.582620360012687,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 25.6
+          }
+        },
+        {
+          "id": "repeats/next/previous/scattering",
+          "algorithm": "scattering",
+          "expected": false,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.3960347606431629,
+            "threshold": 0.7304133985360949,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 47.6
+          }
+        },
+        {
+          "id": "repeats/next/previous/find",
+          "algorithm": "find",
+          "expected": false,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 406.0534777965169,
+            "eligible": true,
+            "range": [
+              1.8503401360544218,
+              2.180498866213152
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 14.5
+          }
+        },
+        {
+          "id": "repeats/next/previous/aubio",
+          "algorithm": "aubio",
+          "expected": false,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.066032,
+              0.24576,
+              0.391338
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2089795918367347,
+              0.37151927437641724
+            ],
+            "duration": 0.5340589569160997,
+            "outcome": "diagnostic",
+            "reason": "aubio 4 下，插件 3 下",
+            "ms": 17.9
+          }
+        },
+        {
+          "id": "repeats/next/previous/soft",
+          "algorithm": "soft",
+          "expected": false,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 8.002903938293457,
+            "threshold": 13.727116584777832,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 14.5
+          }
+        },
+        {
+          "id": "repeats/next/previous/learned",
+          "algorithm": "learned",
+          "expected": false,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 7.94875431060791,
+            "threshold": 13.596929550170898,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 14.6
+          }
+        },
+        {
+          "id": "repeats/next/previous/olaf",
+          "algorithm": "olaf",
+          "expected": false,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 7",
+            "outcome": "miss",
+            "ms": 15.4
+          }
+        },
+        {
+          "id": "repeats/next/previous/panako",
+          "algorithm": "panako",
+          "expected": false,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 235.1
+          }
+        },
+        {
+          "id": "repeats/next/pause/baseline",
+          "algorithm": "baseline",
+          "expected": false,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.44635048196111626,
+            "threshold": 0.2734291281297085,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 1
+          }
+        },
+        {
+          "id": "repeats/next/pause/mfcc",
+          "algorithm": "mfcc",
+          "expected": false,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 15.604701449690923,
+            "threshold": 6.582620360012687,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 15.7
+          }
+        },
+        {
+          "id": "repeats/next/pause/scattering",
+          "algorithm": "scattering",
+          "expected": false,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 1.5051094071700075,
+            "threshold": 0.7304133985360949,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 57.5
+          }
+        },
+        {
+          "id": "repeats/next/pause/find",
+          "algorithm": "find",
+          "expected": false,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 507.2726356308286,
+            "eligible": true,
+            "range": [
+              2.345578231292517,
+              2.670294784580499
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 14.6
+          }
+        },
+        {
+          "id": "repeats/next/pause/aubio",
+          "algorithm": "aubio",
+          "expected": false,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.067256,
+              0.290612
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2786394557823129
+            ],
+            "duration": 0.46439909297052157,
+            "outcome": "diagnostic",
+            "reason": "aubio 3 下，插件 2 下",
+            "ms": 22.2
+          }
+        },
+        {
+          "id": "repeats/next/pause/soft",
+          "algorithm": "soft",
+          "expected": false,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 44.91339874267578,
+            "threshold": 13.727116584777832,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 13.9
+          }
+        },
+        {
+          "id": "repeats/next/pause/learned",
+          "algorithm": "learned",
+          "expected": false,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 34.7655029296875,
+            "threshold": 13.596929550170898,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 12.5
+          }
+        },
+        {
+          "id": "repeats/next/pause/olaf",
+          "algorithm": "olaf",
+          "expected": false,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+            "outcome": "miss",
+            "ms": 14.1
+          }
+        },
+        {
+          "id": "repeats/next/pause/panako",
+          "algorithm": "panako",
+          "expected": false,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 246.8
+          }
+        },
+        {
+          "id": "repeats/previous/next/baseline",
+          "algorithm": "baseline",
+          "expected": false,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 1,
+            "threshold": 0.2734291281297085,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0
+          }
+        },
+        {
+          "id": "repeats/previous/next/mfcc",
+          "algorithm": "mfcc",
+          "expected": false,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.569983032822159,
+            "threshold": 6.582620360012687,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 22.1
+          }
+        },
+        {
+          "id": "repeats/previous/next/scattering",
+          "algorithm": "scattering",
+          "expected": false,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.3917962397476989,
+            "threshold": 0.7304133985360949,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 42.8
+          }
+        },
+        {
+          "id": "repeats/previous/next/find",
+          "algorithm": "find",
+          "expected": false,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 652.8032992250246,
+            "eligible": false,
+            "range": [
+              2.240725623582766,
+              2.5890249433106574
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "miss",
+            "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+            "ms": 14.5
+          }
+        },
+        {
+          "id": "repeats/previous/next/aubio",
+          "algorithm": "aubio",
+          "expected": false,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.077687,
+              0.246893
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2089795918367347
+            ],
+            "duration": 0.37151927437641724,
+            "outcome": "diagnostic",
+            "reason": "aubio 3 下，插件 2 下",
+            "ms": 22.6
+          }
+        },
+        {
+          "id": "repeats/previous/next/soft",
+          "algorithm": "soft",
+          "expected": false,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 8.461069107055664,
+            "threshold": 13.727116584777832,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 14.6
+          }
+        },
+        {
+          "id": "repeats/previous/next/learned",
+          "algorithm": "learned",
+          "expected": false,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 7.838729381561279,
+            "threshold": 13.596929550170898,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 14
+          }
+        },
+        {
+          "id": "repeats/previous/next/olaf",
+          "algorithm": "olaf",
+          "expected": false,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 16 / 0",
+            "outcome": "miss",
+            "ms": 25.2
+          }
+        },
+        {
+          "id": "repeats/previous/next/panako",
+          "algorithm": "panako",
+          "expected": false,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 531
+          }
+        },
+        {
+          "id": "repeats/previous/previous/baseline",
+          "algorithm": "baseline",
+          "expected": true,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.1503538541498734,
+            "threshold": 0.2734291281297085,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 0
+          }
+        },
+        {
+          "id": "repeats/previous/previous/mfcc",
+          "algorithm": "mfcc",
+          "expected": true,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.250492625286005,
+            "threshold": 6.582620360012687,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 0
+          }
+        },
+        {
+          "id": "repeats/previous/previous/scattering",
+          "algorithm": "scattering",
+          "expected": true,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.39070596719433714,
+            "threshold": 0.7304133985360949,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 0.1
+          }
+        },
+        {
+          "id": "repeats/previous/previous/find",
+          "algorithm": "find",
+          "expected": true,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 598.3362361745649,
+            "eligible": true,
+            "range": [
+              1.6834467120181407,
+              2.1931972789115646
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 14.7
+          }
+        },
+        {
+          "id": "repeats/previous/previous/aubio",
+          "algorithm": "aubio",
+          "expected": true,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.066032,
+              0.24576,
+              0.391338
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2089795918367347,
+              0.37151927437641724
+            ],
+            "duration": 0.5340589569160997,
+            "outcome": "diagnostic",
+            "reason": "aubio 4 下，插件 3 下",
+            "ms": 18.2
+          }
+        },
+        {
+          "id": "repeats/previous/previous/soft",
+          "algorithm": "soft",
+          "expected": true,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.643157005310059,
+            "threshold": 13.727116584777832,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 14.5
+          }
+        },
+        {
+          "id": "repeats/previous/previous/learned",
+          "algorithm": "learned",
+          "expected": true,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.827377796173096,
+            "threshold": 13.596929550170898,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 11.3
+          }
+        },
+        {
+          "id": "repeats/previous/previous/olaf",
+          "algorithm": "olaf",
+          "expected": true,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 16 / 7",
+            "outcome": "miss",
+            "ms": 14.9
+          }
+        },
+        {
+          "id": "repeats/previous/previous/panako",
+          "algorithm": "panako",
+          "expected": true,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 244.3
+          }
+        },
+        {
+          "id": "repeats/previous/pause/baseline",
+          "algorithm": "baseline",
+          "expected": false,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 1,
+            "threshold": 0.2734291281297085,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0
+          }
+        },
+        {
+          "id": "repeats/previous/pause/mfcc",
+          "algorithm": "mfcc",
+          "expected": false,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 15.942840680880494,
+            "threshold": 6.582620360012687,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0.1
+          }
+        },
+        {
+          "id": "repeats/previous/pause/scattering",
+          "algorithm": "scattering",
+          "expected": false,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 1.3957620783447757,
+            "threshold": 0.7304133985360949,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0.2
+          }
+        },
+        {
+          "id": "repeats/previous/pause/find",
+          "algorithm": "find",
+          "expected": false,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 730.5377399435405,
+            "eligible": false,
+            "range": [
+              2.2639455782312923,
+              2.6920634920634923
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "miss",
+            "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+            "ms": 15
+          }
+        },
+        {
+          "id": "repeats/previous/pause/aubio",
+          "algorithm": "aubio",
+          "expected": false,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.067256,
+              0.290612
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2786394557823129
+            ],
+            "duration": 0.46439909297052157,
+            "outcome": "diagnostic",
+            "reason": "aubio 3 下，插件 2 下",
+            "ms": 22.2
+          }
+        },
+        {
+          "id": "repeats/previous/pause/soft",
+          "algorithm": "soft",
+          "expected": false,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 45.10426330566406,
+            "threshold": 13.727116584777832,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 15.5
+          }
+        },
+        {
+          "id": "repeats/previous/pause/learned",
+          "algorithm": "learned",
+          "expected": false,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 34.75551986694336,
+            "threshold": 13.596929550170898,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 14.7
+          }
+        },
+        {
+          "id": "repeats/previous/pause/olaf",
+          "algorithm": "olaf",
+          "expected": false,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 16 / 0",
+            "outcome": "miss",
+            "ms": 14.2
+          }
+        },
+        {
+          "id": "repeats/previous/pause/panako",
+          "algorithm": "panako",
+          "expected": false,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 234.2
+          }
+        },
+        {
+          "id": "repeats/pause/next/baseline",
+          "algorithm": "baseline",
+          "expected": false,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.46673981795520664,
+            "threshold": 0.2734291281297085,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0.1
+          }
+        },
+        {
+          "id": "repeats/pause/next/mfcc",
+          "algorithm": "mfcc",
+          "expected": false,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 17.68985335154808,
+            "threshold": 6.582620360012687,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 23.6
+          }
+        },
+        {
+          "id": "repeats/pause/next/scattering",
+          "algorithm": "scattering",
+          "expected": false,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 1.4350707364309474,
+            "threshold": 0.7304133985360949,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 42.7
+          }
+        },
+        {
+          "id": "repeats/pause/next/find",
+          "algorithm": "find",
+          "expected": false,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 79.87751544621382,
+            "eligible": false,
+            "range": [
+              2.240725623582766,
+              2.2969614512471654
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "miss",
+            "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+            "ms": 14.6
+          }
+        },
+        {
+          "id": "repeats/pause/next/aubio",
+          "algorithm": "aubio",
+          "expected": false,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.077687,
+              0.246893
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2089795918367347
+            ],
+            "duration": 0.37151927437641724,
+            "outcome": "diagnostic",
+            "reason": "aubio 3 下，插件 2 下",
+            "ms": 17.4
+          }
+        },
+        {
+          "id": "repeats/pause/next/soft",
+          "algorithm": "soft",
+          "expected": false,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 54.98552703857422,
+            "threshold": 13.727116584777832,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 13.6
+          }
+        },
+        {
+          "id": "repeats/pause/next/learned",
+          "algorithm": "learned",
+          "expected": false,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 41.46505355834961,
+            "threshold": 13.596929550170898,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 14.6
+          }
+        },
+        {
+          "id": "repeats/pause/next/olaf",
+          "algorithm": "olaf",
+          "expected": false,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+            "outcome": "miss",
+            "ms": 18.9
+          }
+        },
+        {
+          "id": "repeats/pause/next/panako",
+          "algorithm": "panako",
+          "expected": false,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 536.1
+          }
+        },
+        {
+          "id": "repeats/pause/previous/baseline",
+          "algorithm": "baseline",
+          "expected": false,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 1,
+            "threshold": 0.2734291281297085,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0
+          }
+        },
+        {
+          "id": "repeats/pause/previous/mfcc",
+          "algorithm": "mfcc",
+          "expected": false,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 17.822638155363297,
+            "threshold": 6.582620360012687,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0.1
+          }
+        },
+        {
+          "id": "repeats/pause/previous/scattering",
+          "algorithm": "scattering",
+          "expected": false,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 1.4444869279631756,
+            "threshold": 0.7304133985360949,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 0.3
+          }
+        },
+        {
+          "id": "repeats/pause/previous/find",
+          "algorithm": "find",
+          "expected": false,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 84.70070735947958,
+            "eligible": false,
+            "range": [
+              1.8231292517006803,
+              1.9138321995464853
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "miss",
+            "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+            "ms": 14.8
+          }
+        },
+        {
+          "id": "repeats/pause/previous/aubio",
+          "algorithm": "aubio",
+          "expected": false,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.066032,
+              0.24576,
+              0.391338
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2089795918367347,
+              0.37151927437641724
+            ],
+            "duration": 0.5340589569160997,
+            "outcome": "diagnostic",
+            "reason": "aubio 4 下，插件 3 下",
+            "ms": 22.3
+          }
+        },
+        {
+          "id": "repeats/pause/previous/soft",
+          "algorithm": "soft",
+          "expected": false,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 64.5662841796875,
+            "threshold": 13.727116584777832,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 15
+          }
+        },
+        {
+          "id": "repeats/pause/previous/learned",
+          "algorithm": "learned",
+          "expected": false,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 47.67221450805664,
+            "threshold": 13.596929550170898,
+            "outcome": "miss",
+            "reason": "距离超过门槛",
+            "ms": 14.3
+          }
+        },
+        {
+          "id": "repeats/pause/previous/olaf",
+          "algorithm": "olaf",
+          "expected": false,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 7",
+            "outcome": "miss",
+            "ms": 14.5
+          }
+        },
+        {
+          "id": "repeats/pause/previous/panako",
+          "algorithm": "panako",
+          "expected": false,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 245.3
+          }
+        },
+        {
+          "id": "repeats/pause/pause/baseline",
+          "algorithm": "baseline",
+          "expected": true,
+          "result": {
+            "algorithm": "baseline",
+            "source": "8a75292 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.10258034174047852,
+            "threshold": 0.2734291281297085,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 0.2
+          }
+        },
+        {
+          "id": "repeats/pause/pause/mfcc",
+          "algorithm": "mfcc",
+          "expected": true,
+          "result": {
+            "algorithm": "mfcc",
+            "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.516004341676715,
+            "threshold": 6.582620360012687,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 0.1
+          }
+        },
+        {
+          "id": "repeats/pause/pause/scattering",
+          "algorithm": "scattering",
+          "expected": true,
+          "result": {
+            "algorithm": "scattering",
+            "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 0.4123454518583884,
+            "threshold": 0.7304133985360949,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 0.2
+          }
+        },
+        {
+          "id": "repeats/pause/pause/find",
+          "algorithm": "find",
+          "expected": true,
+          "result": {
+            "algorithm": "find",
+            "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 24.80685000716449,
+            "eligible": true,
+            "range": [
+              2.2766439909297054,
+              2.6975056689342405
+            ],
+            "threshold": 342.9873548839741,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 15.1
+          }
+        },
+        {
+          "id": "repeats/pause/pause/aubio",
+          "algorithm": "aubio",
+          "expected": true,
+          "result": {
+            "algorithm": "aubio",
+            "source": "aubio 0.4.9",
+            "cached": false,
+            "onsets": [
+              0,
+              0.067256,
+              0.290612
+            ],
+            "baselineOnsets": [
+              0.046439909297052155,
+              0.2786394557823129
+            ],
+            "duration": 0.46439909297052157,
+            "outcome": "diagnostic",
+            "reason": "aubio 3 下，插件 2 下",
+            "ms": 17.6
+          }
+        },
+        {
+          "id": "repeats/pause/pause/soft",
+          "algorithm": "soft",
+          "expected": true,
+          "result": {
+            "algorithm": "soft",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 7.610573768615723,
+            "threshold": 13.727116584777832,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 14.6
+          }
+        },
+        {
+          "id": "repeats/pause/pause/learned",
+          "algorithm": "learned",
+          "expected": true,
+          "result": {
+            "algorithm": "learned",
+            "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+            "cached": false,
+            "score": 6.780706405639648,
+            "threshold": 13.596929550170898,
+            "outcome": "match",
+            "reason": "距离在门槛内",
+            "ms": 15.1
+          }
+        },
+        {
+          "id": "repeats/pause/pause/olaf",
+          "algorithm": "olaf",
+          "expected": true,
+          "result": {
+            "algorithm": "olaf",
+            "source": "Olaf f6f7cbe 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+            "outcome": "miss",
+            "ms": 15.2
+          }
+        },
+        {
+          "id": "repeats/pause/pause/panako",
+          "algorithm": "panako",
+          "expected": true,
+          "result": {
+            "algorithm": "panako",
+            "source": "Panako 2.1 · PANAKO 上游检索规则",
+            "cached": false,
+            "score": 0,
+            "hit": false,
+            "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+            "outcome": "miss",
+            "ms": 243.6
+          }
+        }
+      ]
+    },
+    "engines": {
+      "baseline": {
+        "repeat": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.011367092441587817,
+          "threshold": 0.2734291281297085,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 0.4
+        },
+        "different": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.6071277346036614,
+          "threshold": 0.2734291281297085,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 0.1
+        }
+      },
+      "mfcc": {
+        "repeat": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 3.283825471733434,
+          "threshold": 6.582620360012687,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 49
+        },
+        "different": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 34.61641465907351,
+          "threshold": 6.582620360012687,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 22.9
+        }
+      },
+      "scattering": {
+        "repeat": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.20733436822308407,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 97.4
+        },
+        "different": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 1.8272207325254792,
+          "threshold": 0.7304133985360949,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 46.3
+        }
+      },
+      "find": {
+        "repeat": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 51.09705306801887,
+          "eligible": true,
+          "range": [
+            1.6370068027210884,
+            2.3481179138321995
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 15.7
+        },
+        "different": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 715.0217535722188,
+          "eligible": false,
+          "range": [
+            1.8692063492063493,
+            2.1612698412698412
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "miss",
+          "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+          "ms": 14.9
+        }
+      },
+      "aubio": {
+        "repeat": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0.057959,
+            0.298639,
+            0.53415
+          ],
+          "baselineOnsets": [
+            0.046439909297052155,
+            0.2786394557823129,
+            0.5108390022675737
+          ],
+          "duration": 0.7894784580498866,
+          "outcome": "diagnostic",
+          "reason": "aubio 3 下，插件 3 下",
+          "ms": 18.3
+        },
+        "different": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0.05805,
+            0.29542,
+            0.533696
+          ],
+          "baselineOnsets": [
+            0.046439909297052155,
+            0.2786394557823129,
+            0.5108390022675737
+          ],
+          "duration": 0.7894784580498866,
+          "outcome": "diagnostic",
+          "reason": "aubio 3 下，插件 3 下",
+          "ms": 18.4
+        },
+        "expectedOnsets": [
+          0.06960317460317467,
+          0.30460317460317476,
+          0.5396031746031746
+        ]
+      },
+      "soft": {
+        "repeat": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 3.308995008468628,
+          "threshold": 13.727116584777832,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 14.6
+        },
+        "different": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 312.2845458984375,
+          "threshold": 13.727116584777832,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 14.7
+        }
+      },
+      "learned": {
+        "repeat": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 3.6960768699645996,
+          "threshold": 13.596929550170898,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 14.6
+        },
+        "different": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 319.0669250488281,
+          "threshold": 13.596929550170898,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 14.3
+        }
+      },
+      "olaf": {
+        "repeat": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 8 / 8",
+          "outcome": "miss",
+          "ms": 16.2
+        },
+        "different": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 8 / 4",
+          "outcome": "miss",
+          "ms": 14.2
+        },
+        "control": {
+          "source": "GuitarSet/00_SS3-84-Bb_comp_mic",
+          "referenceSeconds": [
+            0,
+            20
+          ],
+          "querySeconds": [
+            2,
+            17
+          ]
+        },
+        "fingerprint": {
+          "score": 35,
+          "hit": true,
+          "reason": "上游返回 35 个对齐指纹，模板／试音指纹 60 / 35"
+        }
+      },
+      "panako": {
+        "repeat": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 542.1
+        },
+        "different": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 240.2
+        },
+        "control": {
+          "source": "GuitarSet/00_SS3-84-Bb_comp_mic",
+          "referenceSeconds": [
+            0,
+            20
+          ],
+          "querySeconds": [
+            2,
+            17
+          ]
+        },
+        "fingerprint": {
+          "score": 117,
+          "hit": true,
+          "reason": "匹配 117 个指纹，模板／试音指纹 150 / 134"
+        }
+      }
+    },
+    "templateNoise": [
+      {
+        "condition": "clean",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0,
+          "threshold": 0.2734291281297085,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 0.8
+        }
+      },
+      {
+        "condition": "clean",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0,
+          "threshold": 6.582620360012687,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 63.5
+        }
+      },
+      {
+        "condition": "clean",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 984.9
+        }
+      },
+      {
+        "condition": "clean",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0,
+          "eligible": true,
+          "range": [
+            1.8459863945578232,
+            2.1942857142857144
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 494.5
+        }
+      },
+      {
+        "condition": "clean",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0,
+            0.084717,
+            0.234739
+          ],
+          "baselineOnsets": [
+            0.06965986394557823,
+            0.2089795918367347
+          ],
+          "duration": 0.37151927437641724,
+          "outcome": "diagnostic",
+          "reason": "aubio 3 下，插件 2 下",
+          "ms": 22.8
+        }
+      },
+      {
+        "condition": "clean",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0,
+          "threshold": 13.727116584777832,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 5705.3
+        }
+      },
+      {
+        "condition": "clean",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0,
+          "threshold": 13.596929550170898,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 14
+        }
+      },
+      {
+        "condition": "clean",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+          "outcome": "miss",
+          "ms": 21.2
+        }
+      },
+      {
+        "condition": "clean",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 550.1
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.00517875843946156,
+          "threshold": 0.2734291281297085,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 0.2
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 5.005129972958642,
+          "threshold": 6.582620360012687,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 16.5
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.09100709210749504,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 45.2
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 109.60427512461536,
+          "eligible": true,
+          "range": [
+            1.8692063492063493,
+            2.193922902494331
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 13
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0,
+            0.062993,
+            0.21229
+          ],
+          "baselineOnsets": [
+            0.046439909297052155,
+            0.18575963718820862
+          ],
+          "duration": 0.34829931972789113,
+          "outcome": "diagnostic",
+          "reason": "aubio 3 下，插件 2 下",
+          "ms": 17.4
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 9.890560150146484,
+          "threshold": 13.727116584777832,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 13.9
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 7.094353675842285,
+          "threshold": 13.596929550170898,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 1.9
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+          "outcome": "miss",
+          "ms": 11.9
+        }
+      },
+      {
+        "condition": "white-20",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 236.6
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 1,
+          "threshold": 0.2734291281297085,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 0.1
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 8.44122002008838,
+          "threshold": 6.582620360012687,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 6.9
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.28616140736419615,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 41.9
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 452.9264260353833,
+          "eligible": false,
+          "range": [
+            2.0085260770975055,
+            2.1699773242630385
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "miss",
+          "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+          "ms": 14.1
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0,
+            0.072971
+          ],
+          "baselineOnsets": [
+            0.046439909297052155
+          ],
+          "duration": 0.18575963718820862,
+          "outcome": "diagnostic",
+          "reason": "aubio 2 下，插件 1 下",
+          "ms": 24.4
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 22.656883239746094,
+          "threshold": 13.727116584777832,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 13.9
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 17.709993362426758,
+          "threshold": 13.596929550170898,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 14.5
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+          "outcome": "miss",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "white-10",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 252.5
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "white-0",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.00506079465152388,
+          "threshold": 0.2734291281297085,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 0.1
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 4.984038656769281,
+          "threshold": 6.582620360012687,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 12.6
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.21040947275914493,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 43.1
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 89.97954760725715,
+          "eligible": true,
+          "range": [
+            1.8692063492063493,
+            2.193922902494331
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 14.2
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0,
+            0.062177,
+            0.211791
+          ],
+          "baselineOnsets": [
+            0.046439909297052155,
+            0.18575963718820862
+          ],
+          "duration": 0.34829931972789113,
+          "outcome": "diagnostic",
+          "reason": "aubio 3 下，插件 2 下",
+          "ms": 21.2
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 7.701587677001953,
+          "threshold": 13.727116584777832,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 13.4
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 5.747264862060547,
+          "threshold": 13.596929550170898,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 14.2
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+          "outcome": "miss",
+          "ms": 13.9
+        }
+      },
+      {
+        "condition": "pink-20",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 247.9
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 1,
+          "threshold": 0.2734291281297085,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 0.1
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 8.576013237841211,
+          "threshold": 6.582620360012687,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 6.7
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.452824693584977,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 41.9
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 368.76218184745454,
+          "eligible": false,
+          "range": [
+            2.0085260770975055,
+            2.1699773242630385
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "miss",
+          "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+          "ms": 13.5
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0,
+            0.073379
+          ],
+          "baselineOnsets": [
+            0.046439909297052155
+          ],
+          "duration": 0.18575963718820862,
+          "outcome": "diagnostic",
+          "reason": "aubio 2 下，插件 1 下",
+          "ms": 18.7
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 20.09668731689453,
+          "threshold": 13.727116584777832,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 16.400798797607422,
+          "threshold": 13.596929550170898,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 1.9
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+          "outcome": "miss",
+          "ms": 11.8
+        }
+      },
+      {
+        "condition": "pink-10",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 243.9
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "pink-0",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO",
+          "outcome": "segment",
+          "reason": "试音：未截到完整指令，请在提示后发出声音，结束后留半秒安静",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.030348490386815502,
+          "threshold": 0.2734291281297085,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 0.1
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 4.017972141429101,
+          "threshold": 6.582620360012687,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 10.9
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.13638666145794281,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 43.8
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 87.1890793871742,
+          "eligible": false,
+          "range": [
+            1.8692063492063493,
+            2.170340136054422
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "miss",
+          "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0,
+            0.061497,
+            0.211519
+          ],
+          "baselineOnsets": [
+            0.046439909297052155,
+            0.18575963718820862
+          ],
+          "duration": 0.3250793650793651,
+          "outcome": "diagnostic",
+          "reason": "aubio 3 下，插件 2 下",
+          "ms": 16.8
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 2.9863176345825195,
+          "threshold": 13.727116584777832,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 13.8
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 2.9750514030456543,
+          "threshold": 13.596929550170898,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+          "outcome": "miss",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "practice-20",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 240.5
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 1,
+          "threshold": 0.2734291281297085,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 8.370876737807075,
+          "threshold": 6.582620360012687,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 4.6
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.3949688082975657,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 41.1
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 355.0917657907306,
+          "eligible": false,
+          "range": [
+            2.0317460317460316,
+            2.147845804988662
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "miss",
+          "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+          "ms": 14.5
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0
+          ],
+          "baselineOnsets": [
+            0.046439909297052155
+          ],
+          "duration": 0.13931972789115646,
+          "outcome": "diagnostic",
+          "reason": "aubio 1 下，插件 1 下",
+          "ms": 21.2
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 20.442724227905273,
+          "threshold": 13.727116584777832,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 13.8
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 18.072587966918945,
+          "threshold": 13.596929550170898,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+          "outcome": "miss",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "practice-10",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 242.5
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "practice-0",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO",
+          "outcome": "segment",
+          "reason": "试音：测底噪时声音过大",
+          "ms": 0
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "baseline",
+        "mark": "",
+        "result": {
+          "algorithm": "baseline",
+          "source": "8a75292 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 1,
+          "threshold": 0.2734291281297085,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 0.1
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "mfcc",
+        "mark": "",
+        "result": {
+          "algorithm": "mfcc",
+          "source": "Essentia.js 0.1.3 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 9.070824395327662,
+          "threshold": 6.582620360012687,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 4.7
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "scattering",
+        "mark": "",
+        "result": {
+          "algorithm": "scattering",
+          "source": "Kymatio 0.3.0 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 0.4670704279166467,
+          "threshold": 0.7304133985360949,
+          "outcome": "match",
+          "reason": "距离在门槛内",
+          "ms": 41.1
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "find",
+        "mark": "",
+        "result": {
+          "algorithm": "find",
+          "source": "find-audio 双向子序列 DTW / 实验版 1 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 360.0215153097584,
+          "eligible": false,
+          "range": [
+            2.0317460317460316,
+            2.147845804988662
+          ],
+          "threshold": 342.9873548839741,
+          "outcome": "miss",
+          "reason": "双向搜索的候选均超出模板时长 ±7%，显示最近候选区间",
+          "ms": 14.3
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "aubio",
+        "mark": "",
+        "result": {
+          "algorithm": "aubio",
+          "source": "aubio 0.4.9",
+          "cached": false,
+          "onsets": [
+            0
+          ],
+          "baselineOnsets": [
+            0.046439909297052155
+          ],
+          "duration": 0.13931972789115646,
+          "outcome": "diagnostic",
+          "reason": "aubio 1 下，插件 1 下",
+          "ms": 20.4
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "soft",
+        "mark": "",
+        "result": {
+          "algorithm": "soft",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 22.637632369995117,
+          "threshold": 13.727116584777832,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 13.9
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "learned",
+        "mark": "",
+        "result": {
+          "algorithm": "learned",
+          "source": "dDTW 0.1.2 · 独立开发集默认门槛",
+          "cached": false,
+          "score": 20.46579360961914,
+          "threshold": 13.596929550170898,
+          "outcome": "miss",
+          "reason": "距离超过门槛",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "olaf",
+        "mark": "",
+        "result": {
+          "algorithm": "olaf",
+          "source": "Olaf f6f7cbe 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "上游返回 0 个对齐指纹，模板／试音指纹 0 / 0",
+          "outcome": "miss",
+          "ms": 14.4
+        }
+      },
+      {
+        "condition": "echo",
+        "algorithm": "panako",
+        "mark": "",
+        "result": {
+          "algorithm": "panako",
+          "source": "Panako 2.1 · PANAKO 上游检索规则",
+          "cached": false,
+          "score": 0,
+          "hit": false,
+          "reason": "匹配 0 个指纹，模板／试音指纹 0 / 0，短片段的频谱事件不足",
+          "outcome": "miss",
+          "ms": 233.3
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "toolCommit": "457ac177d104ab664ed430888f69ddbd53e5de80",
+    "baselineCommit": "8a7529247075db1af8206f21ee7a1b55168488d1",
+    "measuredOn": "2026-12-04",
+    "privateAudio": {
+      "sections": [
+        "background",
+        "legacy",
+        "repeats",
+        "templateNoise"
+      ],
+      "inputs": "Local recordings retained by Drillwise. Public release contains derived results only."
+    },
+    "baselineFiles": {
+      "public/chord-worklet.js": "ae480969738b93e244c7cf81c531d2a24afe2d5c27a5783e652e8afa424f3a6e",
+      "src/core/chord-microphone.ts": "117786d12b65d8f05e781b8092b4aada72764f10eb86018b87936d46a932e3b0",
+      "src/core/sound-recognition.ts": "170b8bd88abb0ccf242c757478d2a6bfe328eab7574c943ee3abce64339d5422",
+      "src/core/sound-spectrum.ts": "883771db7c4f01ff50fe8417a64106fbbab427cbe484a61e7f91b1565b2fab59",
+      "src/core/video-audio-capture.ts": "8aed5155f0af5cd6fa43cdcab6fd74eedaafeecd786aaacb0cbd879592bf3ea6"
+    }
+  }
+}
