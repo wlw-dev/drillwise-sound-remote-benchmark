@@ -18,6 +18,10 @@ Measured on December 4, 2026. The independent test used three positive and six n
 
 [English report and protocol](results/v1.0.0/report.md) · [中文完整报告](results/v1.0.0/report.zh.md) · [Download v1.0.0 data](https://github.com/wlw-dev/drillwise-sound-remote-benchmark/releases/tag/v1.0.0)
 
+## Test the current extension against a playing video
+
+Place the extension checkout next to this repository in `../drill-wise`, or set `DRILLWISE_EXTENSION_DIR`. Run `npm run sound:player` to launch the developer player from that checkout. Record the same sound twice and repeat it during the six live trials. Both microphone and playback-reference waveforms are saved locally under the extension’s ignored `artifacts/sound-player/` directory.
+
 ## What the noise test adds to a cue
 
 ![Waveform of the same synthetic three taps on a shared time and amplitude scale, shown clean and with white noise at 10 dB and 0 dB SNR](docs/images/synthetic-taps-waveform.png)
