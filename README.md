@@ -1,14 +1,40 @@
 # Drillwise Sound Remote Benchmark
 
-Which audio matching algorithm works best for hands-free music practice? In Drillwise, short taps, strums and other user-defined cues can switch video practice phrases.
+## Which audio matcher works best for hands-free music practice?
 
-- **Independent short cues.** Drillwise's matcher recognized **3/3** repeated cues and triggered on **0/6** other sounds. MFCC and Kymatio also matched 3/3 and each triggered on 2/6 others.
-- **Noise on the same recording.** Kymatio matched **8/11** conditions, including all 8 that passed segmentation. Drillwise matched **4/11**. Three conditions failed segmentation for every matcher.
-- **Spoken digits.** Essentia.js MFCC + DTW ranked the right command first **268/270** times. At the benchmark thresholds, Kymatio triggered correctly **42/270** times, compared with **32/270** for MFCC. Their false-trigger counts were **2/630** and **4/630**, respectively.
+Drillwise uses short taps, strums and other user-defined sounds to switch video practice phrases. In this benchmark, the built-in matcher had the best result on the small set of **independently repeated cues**, with **3/3 correct triggers and 0/6 false triggers**. Kymatio + DTW matched the most conditions when **the same recorded cue** was mixed with noise.
 
-These results were measured on 2026-12-04. The noise test uses one source recording. The independent cue test has three positive examples. Each finding links to protocol details and versioned evidence in the reports.
+| Algorithm | Correct triggers on new takes | False triggers on other cues | Same recording across 11 conditions |
+| --- | ---: | ---: | ---: |
+| **Drillwise built-in matcher** | **3/3** | **0/6** | 4/11 |
+| Essentia.js MFCC + DTW | 3/3 | 2/6 | 4/11 |
+| **Kymatio + DTW** | 3/3 | 2/6 | **8/11** |
+| find-audio | 1/3 | 0/6 | 3/11 |
+| dDTW, fixed weights | 3/3 | 2/6 | 4/11 |
+| dDTW, learned weights | 3/3 | 2/6 | 4/11 |
+| Olaf / Panako, each | 0/3 | 0/6 | 0/11 |
 
-[English report](results/v1.0.0/report.md) · [中文完整报告](results/v1.0.0/report.zh.md) · [Reproduce the benchmark](REPRODUCE.md) · [Drillwise Sound Remote guide](https://drillwise.club/en/blog/sound-remote-switch-phrases)
+Measured on December 4, 2026. The independent test used three positive and six negative comparisons. The noise test used one source recording, including its clean version. Three 0 dB conditions failed the shared segmentation step. Kymatio matched all eight conditions that reached the matcher. aubio supplied onset diagnostics.
+
+[English report and protocol](results/v1.0.0/report.md) · [中文完整报告](results/v1.0.0/report.zh.md) · [Download v1.0.0 data](https://github.com/wlw-dev/drillwise-sound-remote-benchmark/releases/tag/v1.0.0)
+
+## What the noise test adds to a cue
+
+![Waveform of the same synthetic three taps on a shared time and amplitude scale, shown clean and with white noise at 10 dB and 0 dB SNR](docs/images/synthetic-taps-waveform.png)
+
+White noise enters the whole signal before segmentation, including the quiet intervals between taps. The figure uses the lab’s synthetic three-tap generator and default noise seed. The table above reports results from a separate, locally recorded cue.
+
+## Spoken-digit recognition
+
+| Algorithm | Correct command ranked first | Correct triggers | False triggers on unknown digits |
+| --- | ---: | ---: | ---: |
+| Drillwise built-in matcher | 234/270 | 21/270 | 2/630 |
+| **Essentia.js MFCC + DTW** | **268/270** | 32/270 | 4/630 |
+| **Kymatio + DTW** | 260/270 | **42/270** | 2/630 |
+
+Six speakers from the Free Spoken Digit Dataset supplied 270 enrolled-command trials and 630 unknown-digit trials. Ranking measures which command scored best. Triggering also requires that the score passes the test threshold.
+
+[Reproduce the benchmark](REPRODUCE.md) · [Drillwise Sound Remote guide](https://drillwise.club/en/blog/sound-remote-switch-phrases)
 
 ## Run the local lab
 
