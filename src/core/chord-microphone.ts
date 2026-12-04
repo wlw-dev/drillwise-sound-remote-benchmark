@@ -9,14 +9,14 @@ export function microphoneErrorMessage(error: unknown): string {
   if (error instanceof MicrophoneAccessError) return error.message;
   if (error instanceof DOMException) {
     if (error.name === 'NotAllowedError') {
-      if (/dismissed/i.test(error.message)) return '麦克风请求已关闭。点「开启麦克风」可再次请求。';
-      if (/denied by system/i.test(error.message)) return '系统阻止了浏览器使用麦克风。请在系统隐私设置中允许浏览器，然后重试。';
-      return '麦克风尚未获准。请在地址栏的网站设置中允许麦克风，再点「开启麦克风」。若已允许，请检查系统的麦克风权限。';
+      if (/dismissed/i.test(error.message)) return 'The microphone prompt was dismissed. Start recording to request access again.';
+      if (/denied by system/i.test(error.message)) return 'Your system blocked microphone access. Allow this browser in your system privacy settings and try again.';
+      return 'Allow microphone access in the browser site settings and try again. If access is already allowed, check your system privacy settings.';
     }
-    if (error.name === 'NotFoundError') return '未找到麦克风。请连接输入设备后重试。';
-    if (error.name === 'NotReadableError') return '无法读取麦克风。请检查输入设备是否可用或正被占用。';
+    if (error.name === 'NotFoundError') return 'No microphone found. Connect an input device and try again.';
+    if (error.name === 'NotReadableError') return 'Unable to read the microphone. Check whether another application is using it.';
   }
-  return '麦克风无法启动，请检查输入设备后重试。';
+  return 'Unable to start the microphone. Check your input device and try again.';
 }
 
 // The captured audio only feeds input 1 of the recognizer. The original
@@ -70,11 +70,11 @@ export class ChordMicrophone {
   private detachReference?: () => void;
   async start(receive: (frame: SoundFrame, time: number, samples: Float32Array) => void, ended: () => void, video?: HTMLVideoElement) {
     this.stop(); const generation = this.generation;
-    if (globalThis.isSecureContext === false) throw new MicrophoneAccessError('麦克风需要安全连接。请使用视频的 HTTPS 地址。');
+    if (globalThis.isSecureContext === false) throw new MicrophoneAccessError('Microphone access requires a secure connection. Use the local lab address or HTTPS.');
     if ((globalThis.document as PolicyDocument | undefined)?.featurePolicy?.allowsFeature('microphone') === false) {
-      throw new MicrophoneAccessError('当前网页的权限策略禁止使用麦克风。嵌入播放器可在视频原站重试。');
+      throw new MicrophoneAccessError('This page does not allow microphone access. Open the lab directly in your browser.');
     }
-    if (!navigator.mediaDevices?.getUserMedia) throw new MicrophoneAccessError('当前浏览器无法请求麦克风。');
+    if (!navigator.mediaDevices?.getUserMedia) throw new MicrophoneAccessError('This browser cannot request microphone access.');
     const stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
     if (generation !== this.generation) { stream.getTracks().forEach(track => track.stop()); return; }
     this.stream = stream;
@@ -127,7 +127,7 @@ export class ChordMicrophone {
       };
       for (const track of stream.getAudioTracks()) track.addEventListener('ended', () => { if (generation === this.generation) { this.stop(); ended(); } }, { once: true });
       await context.resume();
-      if (generation === this.generation && context.state !== 'running') throw new MicrophoneAccessError('麦克风音频未启动，请再次点击开启。');
+      if (generation === this.generation && context.state !== 'running') throw new MicrophoneAccessError('The microphone audio did not start. Try starting the microphone again.');
     } catch (error) { if (generation === this.generation) this.stop(); throw error; }
   }
   stop() {

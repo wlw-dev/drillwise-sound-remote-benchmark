@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createServer } from 'vite';
 
-test('单入口录制模板、连续两次试音，关闭麦克风后重放、加噪和比较', async ({ page }) => {
-  test.setTimeout(process.env.DRILLWISE_FULL_SOUND_LAB ? 600_000 : 60_000);
+test('Record and benchmark test takes and complete a guided trial', async ({ page }) => {
+  test.setTimeout(process.env.DRILLWISE_FULL_SOUND_LAB ? 600_000 : 90_000);
   const dir = await mkdtemp(path.join(tmpdir(), 'drillwise-sound-test-'));
   const previous = process.env.DRILLWISE_SOUND_LAB_DIR;
   process.env.DRILLWISE_SOUND_LAB_DIR = dir;
@@ -25,10 +25,15 @@ test('单入口录制模板、连续两次试音，关闭麦克风后重放、�
           output = audio.createMediaStreamDestination();
         await audio.resume();
         const count = Number(localStorage.getItem('count') || '2');
+        const guided = localStorage.getItem('guided') === 'yes';
         for (let i = 0; i < count; i++) {
           const tone = audio.createOscillator(),
             envelope = audio.createGain();
-          const at = audio.currentTime + 2.0 + (i >= 2 ? 1.75 : 0) + 0.22 * (i % 2);
+          const at =
+            audio.currentTime +
+            (guided ? 2.28 : 2.0) +
+            (guided ? 4.8 * Math.floor(i / 2) : i >= 2 ? 1.75 : 0) +
+            0.22 * (i % 2);
           tone.frequency.value = 440;
           envelope.gain.setValueAtTime(0.24, at);
           envelope.gain.exponentialRampToValueAtTime(0.005, at + 0.09);
@@ -46,25 +51,25 @@ test('单入口录制模板、连续两次试音，关闭麦克风后重放、�
         return output.stream;
       };
     });
-    await page.goto(origin);
-    await page.getByRole('button', { name: '录制参考声音' }).click();
-    await expect(page.getByRole('status')).toContainText('已保存模板', { timeout: 12000 });
-    const ref = await page.getByLabel('参考声音', { exact: true }).inputValue();
+    await page.goto(origin + '/?view=advanced');
+    await page.getByRole('button', { name: 'Record reference sound' }).click();
+    await expect(page.getByRole('status')).toContainText('Reference saved', { timeout: 12000 });
+    const ref = await page.getByLabel('Reference sound', { exact: true }).inputValue();
     await page.evaluate(() => localStorage.setItem('count', '4'));
-    await page.getByRole('button', { name: '开始连续试音' }).click();
-    await expect(page.getByLabel('当前试音').locator('option')).toHaveCount(3, { timeout: 12000 });
-    await page.getByRole('button', { name: '关闭麦克风' }).click();
-    const probe = await page.getByLabel('当前试音').inputValue();
+    await page.getByRole('button', { name: 'Start continuous testing' }).click();
+    await expect(page.getByLabel('Current test take').locator('option')).toHaveCount(3, { timeout: 12000 });
+    await page.getByRole('button', { name: 'Turn off microphone' }).click();
+    const probe = await page.getByLabel('Current test take').inputValue();
     expect(probe).not.toBe(ref);
     expect(await page.evaluate(() => localStorage.getItem('micStopped'))).toBe('yes');
     const names = (await readdir(dir)).filter((n) => n.endsWith('.wav'));
     expect(names).toHaveLength(3);
     const wav = await readFile(path.join(dir, probe));
     expect(wav.toString('ascii', 8, 12)).toBe('WAVE');
-    await page.getByLabel('算法', { exact: true }).selectOption('mfcc');
-    await expect(page.getByLabel('匹配结果')).toContainText('Essentia.js');
-    await page.getByLabel('干扰条件').selectOption('white-20');
-    const player = page.getByLabel('试听算法输入');
+    await page.getByLabel('Algorithm', { exact: true }).selectOption('mfcc');
+    await expect(page.getByLabel('Match result')).toContainText('Essentia.js');
+    await page.getByLabel('Noise condition').selectOption('white-20');
+    const player = page.getByLabel('Listen to algorithm input');
     await expect(player).toHaveAttribute('src', /white-20/);
     const duration = await player.evaluate(async (node) => {
       const audio = node as HTMLAudioElement;
@@ -77,14 +82,14 @@ test('单入口录制模板、连续两次试音，关闭麦克风后重放、�
     const mixed = await (await page.request.get(url)).body();
     expect(mixed.equals(wav)).toBe(false);
     expect((await (await page.request.get(url)).body()).equals(mixed)).toBe(true);
-    await page.getByLabel('试音标注').selectOption('test-positive');
-    await expect(page.getByLabel('试音标注')).toHaveValue('test-positive');
+    await page.getByLabel('Test take label').selectOption('test-positive');
+    await expect(page.getByLabel('Test take label')).toHaveValue('test-positive');
     await page.reload();
-    await expect(page.getByLabel('当前试音')).toHaveValue(probe);
-    await expect(page.getByLabel('参考声音', { exact: true })).toHaveValue(ref);
-    await expect(page.getByLabel('干扰条件')).toHaveValue('white-20');
-    await expect(page.getByLabel('算法', { exact: true })).toHaveValue('mfcc');
-    await expect(page.getByLabel('试音标注')).toHaveValue('test-positive');
+    await expect(page.getByLabel('Current test take')).toHaveValue(probe);
+    await expect(page.getByLabel('Reference sound', { exact: true })).toHaveValue(ref);
+    await expect(page.getByLabel('Noise condition')).toHaveValue('white-20');
+    await expect(page.getByLabel('Algorithm', { exact: true })).toHaveValue('mfcc');
+    await expect(page.getByLabel('Test take label')).toHaveValue('test-positive');
     expect(
       (
         await page.request.post(origin + '/recordings/' + ref, {
@@ -94,19 +99,19 @@ test('单入口录制模板、连续两次试音，关闭麦克风后重放、�
       ).status(),
     ).toBe(403);
     const full = !!process.env.DRILLWISE_FULL_SOUND_LAB;
-    await page.getByRole('button', { name: '运行全部算法' }).click();
+    await page.getByRole('button', { name: 'Run all algorithms' }).click();
     if (full) {
-      await expect(page.getByText('已完成 198 / 198 项')).toBeVisible({ timeout: 480000 });
+      await expect(page.getByText('198 / 198 complete')).toBeVisible({ timeout: 480000 });
       await expect(page.locator('button.cell.error')).toHaveCount(0);
       await page.locator('button.cell').first().click();
       for (const method of ['mfcc', 'scattering', 'find', 'aubio', 'soft', 'learned', 'olaf', 'panako']) {
-        await page.getByLabel('算法', { exact: true }).selectOption(method);
-        await expect(page.getByLabel('匹配结果')).not.toContainText('正在计算');
-        await expect(page.getByLabel('匹配结果')).not.toContainText('计算失败');
+        await page.getByLabel('Algorithm', { exact: true }).selectOption(method);
+        await expect(page.getByLabel('Match result')).not.toContainText('Evaluating');
+        await expect(page.getByLabel('Match result')).not.toContainText('Evaluation failed');
       }
     } else {
       await expect(page.locator('button.cell').first()).toBeVisible();
-      await page.getByRole('button', { name: '停止比较' }).click();
+      await page.getByRole('button', { name: 'Stop comparison' }).click();
     }
     // Duplicate bytes under a second filename still belong to the held-out recording.
     const post = (endpoint: string, data: object) =>
@@ -138,12 +143,34 @@ test('单入口录制模板、连续两次试音，关闭麦克风后重放、�
         })
       ).json();
     const cleanSplit = await measure();
-    expect(cleanSplit.source).toContain('默认门槛');
+    expect(cleanSplit.source).toContain('Default threshold');
     const independent = names.find((n) => n !== ref && n !== probe)!;
     await mark(independent, 'cal-positive');
     const calibrated = await measure();
-    expect(calibrated.source).toContain('个人门槛（2 条');
+    expect(calibrated.source).toContain('Personal threshold (2 examples');
     expect(calibrated.inputHash).toBe(cleanSplit.inputHash);
+    await page.getByRole('link', { name: 'Back to live test' }).click();
+    const trial = page.locator('.guided-inline');
+    await expect(trial.getByRole('img', { name: 'Live microphone waveform' })).toBeVisible();
+    await page.evaluate(() => {
+      localStorage.setItem('guided', 'yes');
+      localStorage.setItem('count', '12');
+      localStorage.removeItem('micStopped');
+    });
+    await trial.getByRole('button', { name: 'Record control sound' }).click();
+    await expect(trial.getByRole('status')).toContainText('Music trial 1 / 4', { timeout: 15000 });
+    await expect(trial.getByRole('status')).toContainText('Test complete', { timeout: 26000 });
+    await expect(trial.getByText('4 / 4 rounds scored')).toBeVisible();
+    await expect(trial.getByRole('heading', { name: 'Hit rate 100% (4 / 4)' })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('micStopped'))).toBe('yes');
+    const savedCount = (await readdir(dir)).filter((file) => file.endsWith('.wav')).length;
+    await trial.getByLabel('Algorithm', { exact: true }).selectOption('mfcc');
+    await expect(trial.getByText('4 / 4 rounds scored')).toBeVisible({ timeout: 12000 });
+    expect((await readdir(dir)).filter((file) => file.endsWith('.wav'))).toHaveLength(savedCount);
+    await expect(page.getByRole('link', { name: 'Advanced benchmark' })).toHaveAttribute(
+      'href',
+      '?view=advanced',
+    );
   } finally {
     await server.close();
     if (previous === undefined) delete process.env.DRILLWISE_SOUND_LAB_DIR;

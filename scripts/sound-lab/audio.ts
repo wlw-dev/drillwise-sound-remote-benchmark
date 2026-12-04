@@ -21,7 +21,7 @@ export function decodeWav(wav: ArrayBuffer) {
   if (wav.byteLength < 48 || view.getUint32(0) !== 0x52494646 || view.getUint32(8) !== 0x57415645 ||
       view.getUint16(20, true) !== 3 || view.getUint16(22, true) !== 1 || view.getUint32(24, true) !== SOUND_SAMPLE_RATE ||
       view.getUint16(34, true) !== 32 || view.getUint32(36) !== 0x64617461 || view.getUint32(40, true) !== wav.byteLength - 44)
-    throw new Error('录音文件格式不符');
+    throw new Error('Unsupported recording file format');
   return new Float32Array(wav, 44);
 }
 
@@ -36,14 +36,14 @@ export function replay(pcm: Float32Array, fixedFloor?: number): Replay {
     const ready = noise.ready;
     noise.push(frame.rms);
     if (fixedFloor === undefined && !ready) {
-      if (noise.ready && noise.ambient > 0.02) return { issue: '测底噪时声音过大' };
+      if (noise.ready && noise.ambient > 0.02) return { issue: 'Background noise was too loud during calibration' };
       continue;
     }
     offsets.set(frame.mel, end);
     const sample = capture.accept(frame, end * 1000 / SOUND_SAMPLE_RATE, fixedFloor ?? noise.value);
     if (sample) cues.push({ sample, start: offsets.get(sample.mel[0]!)! - FFT_SIZE, end: offsets.get(sample.mel.at(-1)!)! });
   }
-  if (!cues.length) return { issue: '未截到完整指令，请在提示后发出声音，结束后留半秒安静' };
-  if (cues.length > 1) return { issue: '这一遍被截成了 ' + cues.length + ' 条指令' };
-  return validSoundSample(cues[0]?.sample) ? cues[0]! : { issue: '声音片段过短或无效' };
+  if (!cues.length) return { issue: 'No complete cue detected. Wait for the prompt, then leave half a second of silence after the cue.' };
+  if (cues.length > 1) return { issue: 'This take was split into ' + cues.length + ' cues' };
+  return validSoundSample(cues[0]?.sample) ? cues[0]! : { issue: 'The cue is too short or invalid' };
 }

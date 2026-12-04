@@ -112,13 +112,13 @@ export class Engine {
   async evaluate(method, ref, probe, calibration = []) {
     const start = performance.now();
     const base = { algorithm: method, source: versions[method] };
-    if (!Object.hasOwn(algorithms, method)) throw Error('未知算法');
+    if (!Object.hasOwn(algorithms, method)) throw Error('Unknown algorithm');
     let result;
     try {
       if (!ref.sample || !probe.sample) {
         result = {
           outcome: 'segment',
-          reason: (ref.issue ? '模板：' : '试音：') + (ref.issue || probe.issue),
+          reason: (ref.issue ? 'Reference - ' : 'Test take - ') + (ref.issue || probe.issue),
         };
       } else {
         base.cached = this.comparisons.has(this.comparisonKey(method, ref, probe, 8192));
@@ -127,13 +127,13 @@ export class Engine {
           result = {
             ...evidence,
             outcome: 'diagnostic',
-            reason: 'aubio ' + evidence.onsets.length + ' 下，插件 ' + evidence.baselineOnsets.length + ' 下',
+            reason: 'aubio ' + evidence.onsets.length + ' onsets · Drillwise ' + evidence.baselineOnsets.length + ' onsets',
           };
         } else if ('hit' in evidence) {
           result = {
             ...evidence,
             outcome: evidence.hit ? 'match' : 'miss',
-            source: versions[method] + ' 上游检索规则',
+            source: versions[method] + ' upstream retrieval rules',
           };
         } else {
           const examples = [];
@@ -145,7 +145,7 @@ export class Engine {
           }
           const personal = fitThreshold(examples);
           const threshold = personal ?? model.thresholds[method];
-          if (!Number.isFinite(threshold)) throw Error('缺少此方法的离线门槛');
+          if (!Number.isFinite(threshold)) throw Error('No offline threshold available for this method');
           const hit = evidence.eligible !== false && evidence.score <= threshold;
           result = {
             ...evidence,
@@ -153,19 +153,19 @@ export class Engine {
             outcome: hit ? 'match' : 'miss',
             reason:
               evidence.eligible === false
-                ? '双向搜索的候选均超出模板时长 ±7%，显示最近候选区间'
+                ? 'No bidirectional match fell within 7% of the reference duration. Showing the closest interval.'
                 : hit
-                  ? '距离在门槛内'
-                  : '距离超过门槛',
+                  ? 'Distance is within the threshold'
+                  : 'Distance exceeds the threshold',
             source:
               versions[method] +
               (personal === undefined
-                ? ' · 独立开发集默认门槛'
-                : ' · 个人门槛（' +
+                ? ' · Default threshold from a separate development set'
+                : ' · Personal threshold (' +
                   examples.length +
-                  ' 条，默认 ' +
+                  ' examples, default ' +
                   model.thresholds[method].toPrecision(3) +
-                  '）'),
+                  ')'),
           };
         }
       }

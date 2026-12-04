@@ -24,7 +24,7 @@ export async function verifyEngines(engine, data, only = '') {
         pair.repeat.onsets.length !== expected.length ||
         expected.some((t, i) => Math.abs(t - pair.repeat.onsets[i]) > 0.05)
       )
-        throw Error('aubio 三击对照偏差超过 50 ms：' + JSON.stringify(pair));
+        throw Error('aubio onset error exceeded 50 ms on the three-tap control - ' + JSON.stringify(pair));
     }
     if (method === 'panako' || method === 'olaf') {
       const sr = 22050;
@@ -36,7 +36,7 @@ export async function verifyEngines(engine, data, only = '') {
         template: encoded(pcm),
         probe: encoded(pcm.subarray(2 * sr, 17 * sr)),
       });
-      if (!pair.fingerprint.hit) throw Error(method + ' 未命中长片段：' + JSON.stringify(pair.fingerprint));
+      if (!pair.fingerprint.hit) throw Error(method + ' did not match the long control clip - ' + JSON.stringify(pair.fingerprint));
     }
     result[method] = pair;
   }

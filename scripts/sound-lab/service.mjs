@@ -13,7 +13,7 @@ async function body(req, limit) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > limit) throw Object.assign(Error('输入过大'), { status: 413 });
+    if (size > limit) throw Object.assign(Error('Request body is too large'), { status: 413 });
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
@@ -43,18 +43,18 @@ export function labPlugin() {
           (req.headers.origin && req.headers.origin !== origin) ||
           (req.method === 'POST' && req.headers.origin !== origin)
         )
-          return send(403, { error: '仅接受本机同源请求' });
+          return send(403, { error: 'Only same-origin requests from this machine are accepted' });
         try {
           if (url.pathname.startsWith('/recordings/')) {
             const name = url.pathname.slice('/recordings/'.length);
             if (!name && req.method === 'GET') return send(200, await library.names());
             const file = library.file(name);
             if (req.method === 'GET') return send(200, await readFile(file), 'audio/wav');
-            if (req.method !== 'POST') return send(405, { error: '方法不符' });
-            if (req.headers['content-type'] !== 'audio/wav') return send(415, { error: '需要原始 WAV' });
+            if (req.method !== 'POST') return send(405, { error: 'Method not allowed' });
+            if (req.headers['content-type'] !== 'audio/wav') return send(415, { error: 'Expected WAV audio' });
             const bytes = await body(req, 600000);
             const pcm = decodeWav(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-            if (!pcm.every(Number.isFinite)) throw Error('录音包含无效数值');
+            if (!pcm.every(Number.isFinite)) throw Error('Recording contains invalid sample values');
             await mkdir(library.dir, { recursive: true });
             await atomic(file, bytes);
             return send(201, { name });
@@ -67,8 +67,8 @@ export function labPlugin() {
             );
             return send(200, Buffer.from(encodeWav(variant.pcm)), 'audio/wav');
           }
-          if (req.method !== 'POST') return send(405, { error: '方法不符' });
-          if (req.headers['content-type'] !== 'application/json') return send(415, { error: '需要 JSON' });
+          if (req.method !== 'POST') return send(405, { error: 'Method not allowed' });
+          if (req.headers['content-type'] !== 'application/json') return send(415, { error: 'Expected JSON' });
           const input = JSON.parse((await body(req, 16000)).toString());
           switch (url.pathname) {
             case '/lab/backgrounds':
@@ -98,7 +98,7 @@ export function labPlugin() {
               if (!suiteBusy && input.start) {
                 suiteBusy = true;
                 suite = null;
-                suiteProgress = '正在载入数据';
+                suiteProgress = 'Loading data…';
                 void runSuite({
                   recordings: library.dir,
                   only: input.only,
@@ -121,7 +121,7 @@ export function labPlugin() {
               if (!suiteBusy && suite === undefined) {
                 try {
                   suite = JSON.parse(await readFile(path.join(library.dir, 'reports', 'suite.json'), 'utf8'));
-                  suiteProgress = '最近一次完整回归';
+                  suiteProgress = 'Latest full regression run';
                 } catch (error) {
                   if (error.code !== 'ENOENT') throw error;
                 }
@@ -129,7 +129,7 @@ export function labPlugin() {
               return send(200, { busy: suiteBusy, progress: suiteProgress, result: suite });
             }
             default:
-              return send(404, { error: '未找到接口' });
+              return send(404, { error: 'Endpoint not found' });
           }
         } catch (error) {
           return send(error.status || (error.code === 'ENOENT' ? 404 : 400), { error: error.message });

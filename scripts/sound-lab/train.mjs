@@ -12,7 +12,7 @@ try {
     'fsdd',
   );
   const speakers = (await readdir(dir)).flatMap((n) => /^0_(.+)_2\.wav$/.exec(n)?.slice(1) ?? []).sort();
-  if (speakers.length !== 6) throw Error('请先准备 FSDD 六位说话人的第 2–5 次录音');
+  if (speakers.length !== 6) throw Error('Prepare FSDD takes 2–5 for all six speakers first');
   const groups = [{ get: development, train: [0, 1], threshold: [2, 4] }];
   for (const speaker of speakers)
     groups.push({

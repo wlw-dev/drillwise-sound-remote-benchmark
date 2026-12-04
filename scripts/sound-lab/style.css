@@ -214,3 +214,76 @@ footer {
     padding: 15px 10px;
   }
 }
+.guided {
+  width: min(760px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  border: 1px solid #c7d8cd;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  padding: clamp(16px, 4vw, 28px);
+}
+.guided::backdrop {
+  background: rgb(21 42 35 / 48%);
+}
+.guided .heading > button {
+  background: white;
+  color: #214d42;
+}
+.guided .controls {
+  margin-top: 15px;
+}
+.guided-phase {
+  margin: 16px 0;
+  padding: 12px;
+  background: #e9f0e9;
+  font-size: clamp(18px, 4vw, 25px);
+  font-weight: 650;
+}
+.live-wave {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #d5eae3;
+  background: #132f2a;
+}
+.live-wave svg {
+  display: block;
+  width: 100%;
+  max-height: 100px;
+}
+.live-wave figcaption {
+  font-size: 13px;
+}
+.wave-grid {
+  fill: none;
+  stroke: #31554c;
+  stroke-width: 1;
+}
+.wave-bar {
+  stroke: #8df4c4;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.guided-results {
+  margin: 14px 0 0;
+}
+.guided-results h3 {
+  margin: 0 0 5px;
+}
+.guided-results ol {
+  margin-bottom: 0;
+}
+.guided-results li {
+  margin-bottom: 5px;
+}
+
+.guided-inline {
+  max-width: 760px;
+}
+.guided-inline .controls {
+  margin-top: 16px;
+}
+button.trial-start {
+  background: #215c4d;
+  color: #fff;
+}

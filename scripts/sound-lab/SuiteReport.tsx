@@ -79,15 +79,15 @@ export function SuiteReport({ report, onCase }: { report: Report; onCase: (id: s
       {fsdd && !fsdd.error && (
         <div className="scroll">
           <table>
-            <caption>FSDD · 留出说话人</caption>
+            <caption>FSDD · Held-out speakers</caption>
             <thead>
               <tr>
-                <th>匹配方法</th>
-                <th>正确排第一</th>
-                <th>正确触发</th>
-                <th>漏识</th>
-                <th>错动作</th>
-                <th>未登记词误触</th>
+                <th>Matcher</th>
+                <th>Correctly ranked first</th>
+                <th>Correct triggers</th>
+                <th>Misses</th>
+                <th>Wrong actions</th>
+                <th>Unknown-word false triggers</th>
               </tr>
             </thead>
             <tbody>
@@ -121,11 +121,11 @@ export function SuiteReport({ report, onCase }: { report: Report; onCase: (id: s
       {results?.instruments && !('error' in results.instruments) && (
         <div className="scroll">
           <table>
-            <caption>和弦、音色与重复次数 · 三轮留一，对照第一名</caption>
+            <caption>Chords, timbre and repetition count · Top rank over three leave-one-out folds</caption>
             <thead>
               <tr>
-                <th>声音</th>
-                <th>插件距离</th>
+                <th>Sound</th>
+                <th>Drillwise distance</th>
                 <th>MFCC + DTW</th>
                 <th>Kymatio + DTW</th>
               </tr>
@@ -133,7 +133,7 @@ export function SuiteReport({ report, onCase }: { report: Report; onCase: (id: s
             <tbody>
               {Object.entries(results.instruments).map(([kind, group]) => (
                 <tr key={kind}>
-                  <th>{{ piano: '钢琴和弦', objects: '物体音色', rhythm: '敲击次数' }[kind]}</th>
+                  <th>{{ piano: 'Piano chords', objects: 'Object timbre', rhythm: 'Tap count' }[kind]}</th>
                   {['baseline', 'mfcc', 'scattering'].map((m) => (
                     <td key={m}>
                       {group[m]?.top1}/{group[m]?.total}
@@ -146,14 +146,14 @@ export function SuiteReport({ report, onCase }: { report: Report; onCase: (id: s
         </div>
       )}
       {results?.engines?.aubio?.expectedOnsets && (
-        <p>已知三击 · aubio 检出 {results.engines.aubio.repeat.onsets?.length} / 3 下</p>
+        <p>Known three-tap cue · aubio detected {results.engines.aubio.repeat.onsets?.length} / 3 onsets</p>
       )}
       {(['olaf', 'panako'] as const).map((key) => {
         const fp = results?.engines?.[key]?.fingerprint;
         return (
           fp && (
             <p key={key}>
-              {algorithms[key]} · GuitarSet 留出 15 秒 · {fp.reason}
+              {algorithms[key]} · GuitarSet · Held-out 15-second excerpt · {fp.reason}
             </p>
           )
         );
@@ -162,14 +162,14 @@ export function SuiteReport({ report, onCase }: { report: Report; onCase: (id: s
       {results?.repeats?.summary && (
         <div className="scroll">
           <table>
-            <caption>本机三种实录 · 单模板独立重发</caption>
+            <caption>Three local cues · Independent repeats with one reference</caption>
             <thead>
               <tr>
-                <th>算法</th>
-                <th>正确触发</th>
-                <th>其他声音误触</th>
-                <th>诊断条数</th>
-                <th>计算失败</th>
+                <th>Algorithm</th>
+                <th>Correct triggers</th>
+                <th>False triggers on other sounds</th>
+                <th>Diagnostic results</th>
+                <th>Evaluation failed</th>
               </tr>
             </thead>
             <tbody>
@@ -188,22 +188,22 @@ export function SuiteReport({ report, onCase }: { report: Report; onCase: (id: s
       )}
       {results?.guitar?.duplicateStrums && (
         <p>
-          重复指令校准 · 接受 {results.guitar.duplicateStrums.accepted} /{' '}
-          {results.guitar.duplicateStrums.pairs} 组
+          Duplicate cue calibration · Accepted {results.guitar.duplicateStrums.accepted} /{' '}
+          {results.guitar.duplicateStrums.pairs} pairs
         </p>
       )}
       {results?.background?.clips !== undefined && (
         <p>
-          吉他背景 · 原声误触 {results.background.falseTriggers}/{results.background.clips}，模拟外放误触{' '}
-          {results.background.echoFalseTriggers}/{results.background.clips}。
+          Guitar backing · False triggers on clean input {results.background.falseTriggers}/{results.background.clips} · False triggers with simulated speaker playback{' '}
+          {results.background.echoFalseTriggers}/{results.background.clips}.
           {results.background.pauseContinue.map((e) => e.action + ' ' + e.ms + ' ms').join(' → ')}
         </p>
       )}
       {ids.length > 0 && (
         <label>
-          重跑一条失败样本
-          <select aria-label="选择失败样本" value="" onChange={(e) => onCase(e.target.value)}>
-            <option value="">选择样本编号</option>
+          Rerun a failed case
+          <select aria-label="Select a failed case" value="" onChange={(e) => onCase(e.target.value)}>
+            <option value="">Select a case ID</option>
             {ids.map((id) => (
               <option key={id}>{id}</option>
             ))}
@@ -211,7 +211,7 @@ export function SuiteReport({ report, onCase }: { report: Report; onCase: (id: s
         </label>
       )}
       <details>
-        <summary>完整报告与实验参数</summary>
+        <summary>Full report and parameters</summary>
         <pre>{JSON.stringify(report, null, 2)}</pre>
       </details>
     </>

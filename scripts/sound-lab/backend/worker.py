@@ -145,9 +145,9 @@ def fingerprint(method, template, probe):
             re.search(r"(\d+) fp's from", text)
             for text in (marker.read_text(), query_log)
         ]
-        stats = "，模板／试音指纹 " + " / ".join(m[1] if m else "?" for m in counts_in)
+        stats = " · Reference / test fingerprints " + " / ".join(m[1] if m else "?" for m in counts_in)
         return dict(
-            score=count, hit=bool(count), reason=f"上游返回 {count} 个对齐指纹" + stats
+            score=count, hit=bool(count), reason=f"Found {count} aligned fingerprints" + stats
         )
     ref, query = directory / "reference.wav", directory / "query.wav"
     java = [
@@ -170,7 +170,7 @@ def fingerprint(method, template, probe):
             raise RuntimeError(log[-1800:])
         stored = re.search(r"Stored (\d+) fingerprints for", log)
         if not stored and "no prints extracted" not in log:
-            raise RuntimeError("Panako 未确认完成模板登记：" + log[-700:])
+            raise RuntimeError("Panako did not confirm reference indexing - " + log[-700:])
         marker.write_text(stored[1] if stored else "0")
     write_wave(query, pcm(probe))
     out, log = run(java + ["query", *opts, str(query)])
@@ -182,12 +182,12 @@ def fingerprint(method, template, probe):
     )
     queried = re.search(r"Query for (\d+) prints", log)
     if not queried:
-        raise RuntimeError("Panako 未返回查询计数：" + log[-700:])
+        raise RuntimeError("Panako did not report a query count - " + log[-700:])
     reason = (
-        f"匹配 {count:g} 个指纹，模板／试音指纹 {marker.read_text()} / {queried[1]}"
+        f"Matched {count:g} fingerprints · Reference / test fingerprints {marker.read_text()} / {queried[1]}"
     )
     if int(marker.read_text()) == 0 or int(queried[1]) == 0:
-        reason += "，短片段的频谱事件不足"
+        reason += " · Too few spectral events in the short clip"
     return dict(score=count, hit=count > 0, reason=reason)
 
 

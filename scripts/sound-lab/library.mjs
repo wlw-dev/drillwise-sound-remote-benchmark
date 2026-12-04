@@ -42,7 +42,7 @@ export class Library {
       const take = await this.original(name);
       return { id: take.id, pcm: take.clip ?? take.pcm };
     }
-    if (!(await this.backgrounds()).includes(name)) throw Error('没有这段 GuitarSet 录音');
+    if (!(await this.backgrounds()).includes(name)) throw Error('GuitarSet recording not found');
     const stem = name.slice('GuitarSet/'.length, -4);
     const info = await stat(path.join(this.guitarDir, stem + '.wav'));
     const key = [name, info.ino, info.size, info.mtimeMs].join('/');
@@ -57,7 +57,7 @@ export class Library {
     this.dir = dir;
   }
   file(name) {
-    if (!validName(name)) throw Error('无效录音名称');
+    if (!validName(name)) throw Error('Invalid recording name');
     return path.join(this.dir, name);
   }
   async names() {
@@ -81,7 +81,7 @@ export class Library {
   async variant(probe, condition = 'clean', background = '', mixSeed = seed) {
     const source = await this.original(probe);
     if (condition === 'clean') return source;
-    if (!Object.hasOwn(conditions, condition) || !Number.isInteger(mixSeed)) throw Error('无效混音设置');
+    if (!Object.hasOwn(conditions, condition) || !Number.isInteger(mixSeed)) throw Error('Invalid mix settings');
     const usesBackground = condition === 'echo' || condition.startsWith('practice-');
     const backing = background && usesBackground ? await this.background(background) : undefined;
     const key = [source.id, condition, backing?.id, mixSeed].join('/');
@@ -116,7 +116,7 @@ export class Library {
       ref === probe ||
       !['', 'test-positive', 'test-negative', 'cal-positive', 'cal-negative'].includes(mark)
     )
-      throw Error('无效标注');
+      throw Error('Invalid label');
     const dir = path.join(this.dir, 'labels', ref);
     await mkdir(dir, { recursive: true });
     await atomic(path.join(dir, probe + '.txt'), mark);

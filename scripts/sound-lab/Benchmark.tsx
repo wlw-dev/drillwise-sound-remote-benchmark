@@ -81,7 +81,7 @@ export function Benchmark({
           result = await api<Result>('evaluate', { ...selection, probe, condition, algorithm }, job.signal);
         } catch (error) {
           if (job.signal.aborted) return;
-          result = { algorithm, outcome: 'error', reason: String(error), ms: 0, source: '本机服务' };
+          result = { algorithm, outcome: 'error', reason: String(error), ms: 0, source: 'Local service' };
         }
         if (!job.signal.aborted) setRows((old) => [...old, { probe, condition, algorithm, result, mark }]);
       }
@@ -99,18 +99,18 @@ export function Benchmark({
       <div className="heading">
         <div>
           <h2>Benchmark</h2>
-          <p>原声、三档信噪比和 75 ms 回声 · 随机种子 {seed}</p>
+          <p>Clean, three noise levels and 75 ms echo · Seed {seed}</p>
         </div>
         <button
           disabled={!ref}
           onClick={() => (busy ? (controller.current?.abort(), setBusy(false)) : void run())}
         >
-          {busy ? '停止比较' : '运行全部算法'}
+          {busy ? 'Stop comparison' : 'Run all algorithms'}
         </button>
       </div>
       {total > 0 && (
         <p aria-live="polite">
-          已完成 {rows.length} / {total} 项
+          {rows.length} / {total} complete
         </p>
       )}
       {cases.length > 0 && (
@@ -137,17 +137,17 @@ export function Benchmark({
               setTimeout(() => URL.revokeObjectURL(url), 1000);
             }}
           >
-            导出本轮 JSON
+            Export results as JSON
           </button>{' '}
           <label>
-            查看比较样本{' '}
+            View comparison take{' '}
             <select
               value={selected}
               onChange={(e) => onInspect(e.target.value, selection.condition, selection.algorithm)}
             >
               {cases.map((n) => (
                 <option key={n} value={n}>
-                  {n === ref ? '模板自身 · ' : ''}
+                  {n === ref ? 'Reference itself · ' : ''}
                   {nameOf(n)}
                 </option>
               ))}
@@ -155,10 +155,10 @@ export function Benchmark({
           </label>
           <div className="scroll">
             <table>
-              <caption>点击结果可重放该条件并查看证据</caption>
+              <caption>Select a result to replay its input and inspect the evidence</caption>
               <thead>
                 <tr>
-                  <th>算法</th>
+                  <th>Algorithm</th>
                   {Object.entries(conditions).map(([k, v]) => (
                     <th key={k}>{v}</th>
                   ))}
@@ -192,17 +192,17 @@ export function Benchmark({
             </table>
           </div>
           <details open>
-            <summary>独立试音与模板复现统计</summary>
+            <summary>Independent test takes and reference replay</summary>
             <div className="scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>算法</th>
-                    <th>模板复现</th>
-                    <th>正确触发</th>
-                    <th>漏识</th>
-                    <th>背景误触</th>
-                    <th>计算失败</th>
+                    <th>Algorithm</th>
+                    <th>Reference replay</th>
+                    <th>Correct triggers</th>
+                    <th>Misses</th>
+                    <th>Background false triggers</th>
+                    <th>Evaluation failed</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -222,33 +222,32 @@ export function Benchmark({
               </table>
             </div>
             <p>
-              按原始录音 × 干扰条件计数，重复 WAV
-              合并。正例切分失败计入漏识。未标注或标注冲突的试音仅显示输出。
+              Each original recording counts once per noise condition. Segmentation failures count as misses on positive examples. Conflicting or missing labels do not count toward the totals.
             </p>
           </details>
         </>
       )}
       <details>
-        <summary>文档回归套件</summary>
-        <p>按原协议评测真人数字、和弦、敲击和外放。数据目录和准备命令见开发记录。</p>
+        <summary>Published regression suite</summary>
+        <p>Run the published protocol for spoken digits, chords, taps and speaker playback. See the reproduction guide for the data setup.</p>
         <label>
-          单例编号（留空运行全套）{' '}
+          Case ID (leave blank to run the full suite){' '}
           <input
             value={suiteCase}
             onChange={(e) => setSuiteCase(e.target.value)}
-            placeholder="如 fsdd/jackson/012/0/10"
+            placeholder="e.g. fsdd/jackson/012/0/10"
           />
         </label>{' '}
         <button
           disabled={suite?.busy}
           onClick={() => {
-            setSuite({ busy: true, progress: '启动中' });
+            setSuite({ busy: true, progress: 'Starting…' });
             void api<Suite>('suite', { start: true, only: suiteCase })
               .then(setSuite)
               .catch((e) => setSuite({ busy: false, progress: '', result: { error: String(e) } }));
           }}
         >
-          运行文档回归
+          Run regression suite
         </button>
         {suite && <p>{suite.progress}</p>}
         {suite?.result && <SuiteReport report={suite.result} onCase={setSuiteCase} />}

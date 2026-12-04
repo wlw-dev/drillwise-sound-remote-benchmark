@@ -7,26 +7,26 @@ export async function api<T>(path: string, data: unknown, signal?: AbortSignal):
     signal,
   });
   const result = await res.json();
-  if (!res.ok) throw Error(result.error ?? '本机服务无法完成请求');
+  if (!res.ok) throw Error(result.error ?? 'The local service could not complete the request');
   return result;
 }
 export const outcomeText: Record<Result['outcome'], string> = {
-  match: '匹配',
-  miss: '未匹配',
-  diagnostic: '起音诊断',
-  segment: '切分失败',
-  error: '计算失败',
+  match: 'Match',
+  miss: 'No match',
+  diagnostic: 'Onset diagnostics',
+  segment: 'Segmentation failed',
+  error: 'Evaluation failed',
 };
 export function nameOf(file: string) {
   const legacy = /^(next|previous|pause)-(1|2|test)/.exec(file);
   if (legacy)
     return (
-      ({ next: '下一句', previous: '上一句', pause: '暂停' }[legacy[1]!] ?? '') +
-      (legacy[2] === 'test' ? ' · 试识别' : ' · 示范 ' + legacy[2])
+      ({ next: 'Next phrase', previous: 'Previous phrase', pause: 'Pause' }[legacy[1]!] ?? '') +
+      (legacy[2] === 'test' ? ' · Test take' : ' · Reference ' + legacy[2])
     );
   const time = /^take-(\d+)-/.exec(file);
   return time
-    ? new Date(+time[1]!).toLocaleString('zh-CN', { hour12: false }) + ' · ' + file.slice(-8, -4)
+    ? new Date(+time[1]!).toLocaleString('en-US', { hour12: false }) + ' · ' + file.slice(-8, -4)
     : file;
 }
 export interface Selection {

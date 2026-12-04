@@ -46,7 +46,9 @@ npm run sound:setup
 npm run sound:lab
 ```
 
-Open http://127.0.0.1:4179/. Record a template, enable continuous capture and make your cue again. You can stop the microphone and compare the same take across algorithms and noise conditions. Recordings stay on your machine under `artifacts/sound-lab/` unless you set `DRILLWISE_SOUND_LAB_DIR`.
+Open http://127.0.0.1:4179/ and select **Record control sound**. Record the same cue twice. Music starts automatically and the test prompts you to repeat it four times at randomized intervals. The live waveform shows microphone activity. The final hit rate uses the selected algorithm, and switching algorithms rescores the same takes against both references.
+
+Open **Advanced benchmark** for continuous recording, replay, noise conditions and the full algorithm matrix. WAV files stay on your machine under `artifacts/sound-lab/` unless you set `DRILLWISE_SOUND_LAB_DIR`.
 
 ## License and citation
 

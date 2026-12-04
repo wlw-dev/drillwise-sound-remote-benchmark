@@ -52,7 +52,7 @@ export async function prepare() {
       if (await valid(destination, name)) return;
       const tmp = destination + '.' + process.pid;
       await run('curl', ['-fLsS', '--retry', '3', url, '-o', tmp]);
-      if (!(await valid(tmp, name))) throw Error('实验依赖校验失败：' + name);
+      if (!(await valid(tmp, name))) throw Error('Dependency checksum failed for ' + name);
       await rename(tmp, destination);
     }),
   );

@@ -13,7 +13,7 @@ function rms(values: Float32Array) {
   return Math.sqrt(values.reduce((sum, x) => sum + x * x, 0) / Math.max(1, values.length));
 }
 // Built-in accompaniment for an empty recording library. A recording can replace it.
-function practice(t: number) {
+export function practice(t: number) {
   const note = Math.floor(t * 4);
   const f = [146.83, 185, 220, 293.66, 130.81, 164.81, 196, 261.63][note % 8]!;
   const phase = t % 0.25;
@@ -28,7 +28,7 @@ export function mix(
   seed: number = defaultSeed,
   background?: Float32Array,
 ) {
-  if (!Object.hasOwn(conditions, condition)) throw Error('未知干扰条件');
+  if (!Object.hasOwn(conditions, condition)) throw Error('Unknown noise condition');
   if (condition === 'clean') return pcm;
   const noise = new Float32Array(pcm.length);
   const rng = generator(seed);
@@ -56,7 +56,7 @@ export function mix(
   const start = cue.start ?? 0,
     end = cue.end ?? pcm.length;
   const noiseRms = rms(noise.subarray(start, end));
-  if (!noiseRms) throw Error('所选背景在发声区间没有可混入的信号');
+  if (!noiseRms) throw Error('The selected backing track has no signal during the cue');
   const snr = condition === 'echo' ? 10 : Number(condition.split('-')[1]);
   const scale = rms(pcm.subarray(start, end)) / (noiseRms * 10 ** (snr / 20));
   const out = Float32Array.from(pcm, (x, i) => x + scale * noise[i]!);

@@ -1,26 +1,26 @@
 import defaults from './defaults.json' with { type: 'json' };
 
 export const algorithms = {
-  baseline: '插件现有声音距离',
+  baseline: 'Drillwise built-in matcher',
   mfcc: 'Essentia.js MFCC + DTW',
   scattering: 'Kymatio + DTW',
-  find: 'find-audio 子序列匹配',
-  aubio: 'aubio 起音对照',
-  soft: 'dDTW · 固定权重',
-  learned: 'dDTW · 学习权重',
-  olaf: 'Olaf 指纹',
-  panako: 'Panako 指纹',
+  find: 'find-audio subsequence matching',
+  aubio: 'aubio onset comparison',
+  soft: 'dDTW · fixed weights',
+  learned: 'dDTW · learned weights',
+  olaf: 'Olaf fingerprinting',
+  panako: 'Panako fingerprinting',
 } as const;
 export type Algorithm = keyof typeof algorithms;
 export const seed = 20261204;
 export const conditions: Record<string, string> = Object.fromEntries([
-  ['clean', '原声'],
+  ['clean', 'Clean'],
   ...['white', 'pink', 'practice'].flatMap((kind, i) =>
     [20, 10, 0].map(
-      (db) => [kind + '-' + db, ['白噪声', '粉红噪声', '练琴背景'][i] + ' ' + db + ' dB'] as [string, string],
+      (db) => [kind + '-' + db, ['White noise', 'Pink noise', 'Practice backing'][i] + ' ' + db + ' dB'] as [string, string],
     ),
   ),
-  ['echo', '外放回声 75 ms'],
+  ['echo', '75 ms speaker echo'],
 ]);
 export type Mark = 'test-positive' | 'test-negative' | 'cal-positive' | 'cal-negative' | '';
 export interface Result {
@@ -48,7 +48,7 @@ export const versions = {
   soft: 'dDTW 0.1.2',
   learned: 'dDTW 0.1.2',
   aubio: 'aubio 0.4.9',
-  find: 'find-audio 双向子序列 DTW / 实验版 1',
+  find: 'find-audio bidirectional subsequence DTW / experimental v1',
   olaf: 'Olaf f6f7cbe',
   panako: 'Panako 2.1 · PANAKO',
 };

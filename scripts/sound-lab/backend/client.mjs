@@ -18,10 +18,10 @@ export class NativeBackend {
       try {
         await prepare();
       } catch (error) {
-        throw Error('无法准备原生后端，请启动本机 Docker 并运行 npm run sound:setup。' + error.message);
+        throw Error('Unable to set up the native backend. Start Docker and run npm run sound:setup. ' + error.message);
       }
     }
-    if (this.closed) throw Error('实验会话已关闭');
+    if (this.closed) throw Error('Lab session is closed');
     const proc = spawn(
       'docker',
       ['run', '--rm', '-i', '--network', 'none', '-v', backend + ':/lab:ro', image],
@@ -36,7 +36,7 @@ export class NativeBackend {
     };
     proc.on('error', fail);
     proc.stdin.on('error', fail);
-    proc.on('close', (code) => fail(Error('实验后端退出 ' + code)));
+    proc.on('close', (code) => fail(Error('Native backend exited with code ' + code)));
     createInterface({ input: proc.stdout }).on('line', (line) => {
       const pending = this.waiting.shift();
       if (!pending) return;
@@ -50,7 +50,7 @@ export class NativeBackend {
     });
   }
   async request(body) {
-    if (this.closed) throw Error('实验会话已关闭');
+    if (this.closed) throw Error('Lab session is closed');
     if (this.lastFailure && Date.now() - this.lastFailure.at < 10000) throw this.lastFailure.error;
     try {
       await (this.starting ??= this.start());
@@ -61,7 +61,7 @@ export class NativeBackend {
       throw error;
     }
     return new Promise((resolve, reject) => {
-      if (!this.process) return reject(Error('无法连接本地算法后端'));
+      if (!this.process) return reject(Error('Unable to connect to the local backend'));
       this.waiting.push({ resolve, reject });
       this.process.stdin.write(JSON.stringify(body) + '\n');
     });

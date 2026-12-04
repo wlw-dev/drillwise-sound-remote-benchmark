@@ -54,7 +54,7 @@ export async function spokenSuite(dir, engine, only, progress, recordings) {
   const speakers = readdirSync(dir)
     .flatMap((n) => /^0_(.+)_0\.wav$/.exec(n)?.slice(1) ?? [])
     .sort();
-  if (speakers.length !== 6) throw Error('FSDD 需要六位说话人的录音');
+  if (speakers.length !== 6) throw Error('The FSDD benchmark requires recordings from six speakers');
   const digest = createHash('sha256');
   for (const name of readdirSync(dir)
     .filter((n) => /_(0|1|10|11|12|13|14)\.wav$/.test(n))
@@ -134,7 +134,7 @@ export async function spokenSuite(dir, engine, only, progress, recordings) {
           }
         }
   }
-  if (only && !rows.some((r) => r.id === only)) throw Error('找不到 FSDD 单例 ' + only);
+  if (only && !rows.some((r) => r.id === only)) throw Error('FSDD case not found ' + only);
   const report = {};
   for (const method of metrics) {
     const all = rows.filter((r) => r.method === method);

@@ -7,6 +7,7 @@ import { algorithms, conditions, type Algorithm, type Mark, type Result } from '
 import { api, nameOf, outcomeText } from './ui';
 import { Evidence, OnsetComparison } from './Evidence';
 import { Benchmark } from './Benchmark';
+import { GuidedTrial } from './GuidedTrial';
 import './style.css';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
   const [background, setBackground] = useState(''),
     [personal, setPersonal] = useState(true),
     [marks, setMarks] = useState<Record<string, Mark>>({});
+  const [guided, setGuided] = useState(false);
   const [recording, setRecording] = useState(false),
     [saving, setSaving] = useState(false),
     [status, setStatus] = useState('');
@@ -38,7 +40,7 @@ function App() {
     alive.current = true;
     void (async () => {
       const res = await fetch('/recordings/');
-      if (!res.ok) throw Error('无法读取录音目录');
+      if (!res.ok) throw Error('Unable to read the recording directory');
       const files: string[] = await res.json();
       let last: Record<string, string> = {};
       try {
@@ -103,7 +105,7 @@ function App() {
         })
         .catch((e) => {
           if (active)
-            setResult({ algorithm, outcome: 'error', reason: String(e), source: '本机服务', ms: 0 });
+            setResult({ algorithm, outcome: 'error', reason: String(e), source: 'Local service', ms: 0 });
         });
     return () => {
       active = false;
@@ -139,7 +141,7 @@ function App() {
     if (recording) {
       mic.current.stop();
       setRecording(false);
-      setStatus('麦克风已关闭，可以继续回放。');
+      setStatus('Microphone off. You can still replay your recordings.');
       return;
     }
     const live = mode === 'live';
@@ -158,7 +160,7 @@ function App() {
               headers: { 'Content-Type': 'audio/wav' },
               body: encodeWav(pcm),
             });
-            if (!response.ok) throw Error('保存失败，请检查本机录音目录');
+            if (!response.ok) throw Error('Unable to save the take. Check the recording directory.');
             if (!alive.current) return;
             const checked = replay(pcm);
             setNames((old) => [...old, file]);
@@ -168,7 +170,10 @@ function App() {
               setRef(file);
               setMode('live');
             }
-            setStatus(checked.issue || (live ? '已保存试音。' : '已保存模板，可以连续试音。'));
+            setStatus(
+              checked.issue ||
+                (live ? 'Test take saved.' : 'Reference saved. You can start continuous testing.'),
+            );
           })
           .catch((e) => setStatus(String(e)))
           .finally(() => {
@@ -202,58 +207,91 @@ function App() {
     <>
       <header>
         <p className="brand">Drillwise</p>
-        <h1>声音遥控调试</h1>
+        <h1>Sound Remote Lab</h1>
+        <a href="./">Back to live test</a>
       </header>
       <section className="capture">
         <div>
-          <h2>录音</h2>
-          <p role="status">{status || '开启麦克风，等发声提示后录一个短声音。'}</p>
+          <h2>Recording</h2>
+          <p role="status">
+            {status || 'Turn on the microphone and wait for the prompt before making a short sound.'}
+          </p>
         </div>
         <div className="controls">
           <label>
-            采集模式
+            Recording mode
             <select
-              aria-label="采集模式"
+              aria-label="Recording mode"
               value={mode}
               disabled={recording || saving}
               onChange={(e) => setMode(e.target.value)}
             >
-              <option value="template">录制参考声音</option>
+              <option value="template">Record reference sound</option>
               <option value="live" disabled={!ref}>
-                连续试音
+                Continuous testing
               </option>
             </select>
           </label>
           <button disabled={!loaded || saving} onClick={start}>
-            {recording ? '关闭麦克风' : mode === 'live' ? '开始连续试音' : '录制参考声音'}
+            {recording
+              ? 'Turn off microphone'
+              : mode === 'live'
+                ? 'Start continuous testing'
+                : 'Record reference sound'}
+          </button>
+          <button
+            disabled={!loaded || recording || saving}
+            onClick={() => {
+              document.querySelectorAll('audio').forEach((audio) => audio.pause());
+              setGuided(true);
+            }}
+          >
+            Open live test
           </button>
         </div>
       </section>
+      {guided && (
+        <GuidedTrial
+          method={algorithm}
+          onRecording={(file) => setNames((old) => [...old, file])}
+          onInspect={(template, file, method) => {
+            setRef(template);
+            setProbe(file);
+            setCondition('clean');
+            setAlgorithm(method);
+          }}
+          onClose={() => setGuided(false)}
+        />
+      )}
       {names.length > 0 && (
         <>
           <section>
             <div className="heading">
-              <h2>匹配对照</h2>
-              <span>{names.length} 段本机录音</span>
+              <h2>Matcher comparison</h2>
+              <span>{names.length} local recordings</span>
             </div>
             <div className="controls">
               <label>
-                参考声音
-                <select aria-label="参考声音" value={ref} onChange={(e) => setRef(e.target.value)}>
-                  {!ref && <option value="">选择有效模板</option>}
+                Reference sound
+                <select aria-label="Reference sound" value={ref} onChange={(e) => setRef(e.target.value)}>
+                  {!ref && <option value="">Choose a valid reference</option>}
                   {options}
                 </select>
               </label>
               <label>
-                当前试音
-                <select aria-label="当前试音" value={probe} onChange={(e) => setProbe(e.target.value)}>
-                  {options}
-                </select>
-              </label>
-              <label>
-                算法
+                Current test take
                 <select
-                  aria-label="算法"
+                  aria-label="Current test take"
+                  value={probe}
+                  onChange={(e) => setProbe(e.target.value)}
+                >
+                  {options}
+                </select>
+              </label>
+              <label>
+                Algorithm
+                <select
+                  aria-label="Algorithm"
                   value={algorithm}
                   onChange={(e) => setAlgorithm(e.target.value as Algorithm)}
                 >
@@ -265,9 +303,9 @@ function App() {
                 </select>
               </label>
               <label>
-                干扰条件
+                Noise condition
                 <select
-                  aria-label="干扰条件"
+                  aria-label="Noise condition"
                   value={condition}
                   onChange={(e) => setCondition(e.target.value)}
                 >
@@ -279,13 +317,13 @@ function App() {
                 </select>
               </label>
               <label>
-                混音背景
+                Backing track
                 <select
-                  aria-label="混音背景"
+                  aria-label="Backing track"
                   value={background}
                   onChange={(e) => setBackground(e.target.value)}
                 >
-                  <option value="">合成练琴伴奏</option>
+                  <option value="">Synthetic practice backing</option>
                   {backings.map((track) => (
                     <option key={track} value={track}>
                       {track}
@@ -295,39 +333,42 @@ function App() {
                 </select>
               </label>
               <label>
-                试音标注
+                Test take label
                 <select
-                  aria-label="试音标注"
+                  aria-label="Test take label"
                   disabled={markSaving || ref === probe}
                   value={marks[probe] || ''}
                   onChange={(e) => void label(e.target.value as Mark)}
                 >
-                  <option value="">未标注</option>
-                  <option value="test-positive">同一种声音 · 测试</option>
-                  <option value="test-negative">其他声音／背景 · 测试</option>
-                  <option value="cal-positive">同一种声音 · 校准</option>
-                  <option value="cal-negative">其他声音／背景 · 校准</option>
+                  <option value="">Unlabeled</option>
+                  <option value="test-positive">Same sound · Test</option>
+                  <option value="test-negative">Other sound or background · Test</option>
+                  <option value="cal-positive">Same sound · Calibration</option>
+                  <option value="cal-negative">Other sound or background · Calibration</option>
                 </select>
               </label>
             </div>
             <label className="check">
               <input type="checkbox" checked={personal} onChange={(e) => setPersonal(e.target.checked)} />
-              使用本模板的校准样本
+              Use calibration examples for this reference
             </label>
-            {probe && <audio aria-label="试听算法输入" controls preload="metadata" src={preview} />}
-            <div className="verdict" aria-label="匹配结果">
+            {probe && (
+              <audio aria-label="Listen to algorithm input" controls preload="metadata" src={preview} />
+            )}
+            <div className="verdict" aria-label="Match result">
               {result ? (
                 <>
                   <strong>{outcomeText[result.outcome]}</strong> · {result.reason}
                   <p>
-                    {result.source} · {result.ms} ms{result.cached && '（复用匹配结果）'}{' '}
-                    {result.score !== undefined && ' · 分数 ' + result.score.toPrecision(4)}
-                    {result.threshold !== undefined && ' · 门槛 ' + result.threshold.toPrecision(4)}
-                    {result.range && ' · 匹配区间 ' + result.range.map((s) => s.toFixed(3)).join('–') + ' s'}
+                    {result.source} · {result.ms} ms{result.cached && ' (cached)'}{' '}
+                    {result.score !== undefined && ' · Score ' + result.score.toPrecision(4)}
+                    {result.threshold !== undefined && ' · Threshold ' + result.threshold.toPrecision(4)}
+                    {result.range &&
+                      ' · Match interval ' + result.range.map((s) => s.toFixed(3)).join('–') + ' s'}
                   </p>
                 </>
               ) : (
-                '正在计算…'
+                'Evaluating…'
               )}
             </div>
             {result?.onsets && result.duration && (
@@ -340,7 +381,7 @@ function App() {
             {evidence?.sample && <Evidence sample={evidence.sample} />}
             {legacy?.ready && algorithm === 'baseline' && (
               <details>
-                <summary>旧三指令配置 · {legacy.action || '未触发'}</summary>
+                <summary>Legacy three-command profile · {legacy.action || 'No trigger'}</summary>
                 {legacy.messages.map((m) => (
                   <p key={m}>{m}</p>
                 ))}
@@ -362,9 +403,25 @@ function App() {
         </>
       )}
       <footer>
-        原始 WAV 保存在 <code>artifacts/sound-lab/</code>。
+        Original WAV files are saved in <code>artifacts/sound-lab/</code>.
       </footer>
     </>
   );
 }
-createRoot(document.getElementById('root')!).render(<App />);
+function SimpleLab() {
+  return (
+    <>
+      <header>
+        <p className="brand">Drillwise</p>
+        <h1>Sound Remote Test</h1>
+      </header>
+      <GuidedTrial method="baseline" />
+      <p>
+        <a href="?view=advanced">Advanced benchmark</a>
+      </p>
+    </>
+  );
+}
+
+const advanced = new URLSearchParams(window.location.search).get('view') === 'advanced';
+createRoot(document.getElementById('root')!).render(advanced ? <App /> : <SimpleLab />);

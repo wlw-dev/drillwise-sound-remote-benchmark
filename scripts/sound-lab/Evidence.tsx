@@ -44,25 +44,25 @@ export function Evidence({ sample }: { sample: SoundSample }) {
     <div className="evidence">
       <canvas ref={canvas} width="360" height="40" aria-hidden="true" />
       <p>
-        起音 <b>{onsets.length}</b> 下 · 音量起伏 <b>{envelopeCount}</b> 次
-        {gaps.length > 0 && ' · 间隔 ' + gaps.join(' / ') + ' ms'}
+        Onsets <b>{onsets.length}</b> · Envelope peaks <b>{envelopeCount}</b>
+        {gaps.length > 0 && ' · Gaps ' + gaps.join(' / ') + ' ms'}
       </p>
-      <p>相对起音强度 {strengths.map((s) => Math.round(s * 100) + '%').join(' / ')}</p>
+      <p>Relative onset strength {strengths.map((s) => Math.round(s * 100) + '%').join(' / ')}</p>
       {sample.spectralShape && (
         <figure>
           <canvas
             ref={spectrum}
             width="360"
             height="128"
-            aria-label="六个连续时段的频谱，下方为低音，上方为高音，颜色越深表示能量越强"
+            aria-label="Spectrum across six consecutive windows. Lower frequencies at the bottom and stronger energy shown darker."
           />
-          <figcaption>音色变化 · 从左到右是发声顺序，从下到上是低频到高频</figcaption>
+          <figcaption>Timbre over time · Low to high frequencies from bottom to top</figcaption>
         </figure>
       )}
-      {onsets.length !== envelopeCount && <p className="issue">两种计数不一致，仅凭次数无法区分这条指令。</p>}
+      {onsets.length !== envelopeCount && <p className="issue">The onset and envelope counts differ. Count alone cannot distinguish this cue.</p>}
       {weak.length > 0 && (
         <p className="issue">
-          第 {weak.join('、')} 下低于次数校验门限 {Math.round(MIN_COUNTED_STROKE_STRENGTH * 100)}%。
+          Onsets {weak.join(', ')} fall below the {Math.round(MIN_COUNTED_STROKE_STRENGTH * 100)}% count threshold.
         </p>
       )}
     </div>
@@ -80,12 +80,12 @@ export function OnsetComparison({
 }) {
   const lanes = [
     { name: 'aubio', times: aubio, color: '#23644d' },
-    { name: '插件', times: baseline, color: '#91532b' },
+    { name: 'Drillwise', times: baseline, color: '#91532b' },
   ];
   const x = (seconds: number) => 64 + (500 * seconds) / duration;
   return (
     <figure className="onsets">
-      <svg viewBox="0 0 600 90" role="img" aria-label="aubio 与插件在同一时间轴上的起音">
+      <svg viewBox="0 0 600 90" role="img" aria-label="aubio and Drillwise onsets on the same timeline">
         {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
           const t = duration * fraction;
           return (
@@ -113,11 +113,11 @@ export function OnsetComparison({
         })}
       </svg>
       <figcaption>
-        距切分起点的毫秒数 ·{' '}
+        Milliseconds from segment start ·{' '}
         {lanes
           .map(
             ({ name, times }) =>
-              name + ' ' + (times.map((t) => Math.round(t * 1000)).join(' / ') || '无起音'),
+              name + ' ' + (times.map((t) => Math.round(t * 1000)).join(' / ') || 'No onsets'),
           )
           .join(' · ')}
       </figcaption>

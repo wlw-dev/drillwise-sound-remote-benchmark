@@ -31,7 +31,7 @@ export function runSuite(options) {
     });
     proc.on('error', reject);
     proc.on('exit', (code) =>
-      code === 0 && result ? resolve(result) : reject(Error('回归任务退出 ' + code)),
+      code === 0 && result ? resolve(result) : reject(Error('Regression process exited with code ' + code)),
     );
   });
 }
@@ -44,7 +44,7 @@ async function evaluate({ recordings = defaultRecordings, only = '', publicOnly 
         only,
       ))
   )
-    throw Error('无效单例编号');
+    throw Error('Invalid case ID');
   const library = new Library(recordings),
     section = only.split('/')[0],
     caseId = only.includes('/') ? only : '';
@@ -118,7 +118,7 @@ async function evaluate({ recordings = defaultRecordings, only = '', publicOnly 
         );
         const enrolled = calibrate(takes);
         if (!enrolled.ready || !takes['pause-test.wav']?.sample)
-          throw Error('需要旧配置的六段有效示范与暂停试音');
+          throw Error('This test requires six valid legacy references and the pause test take');
         return backgroundSuite(path.join(data, 'guitar'), enrolled.profile, takes['pause-test.wav'], only);
       });
     if (!publicOnly && (!only || section === 'repeats'))
@@ -139,7 +139,7 @@ async function evaluate({ recordings = defaultRecordings, only = '', publicOnly 
               rows.push({ id, algorithm, expected: action === sound, result });
             }
           }
-        if (caseId && !rows.length) throw Error('找不到单例 ' + caseId);
+        if (caseId && !rows.length) throw Error('Case not found ' + caseId);
         const summary = {};
         for (const algorithm of Object.keys(algorithms)) {
           const group = rows.filter((row) => row.algorithm === algorithm);
@@ -179,7 +179,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === script) {
       const names = await library.names(),
         ref = process.argv[3] || names[0],
         probe = process.argv[4] || ref;
-      if (!ref) throw Error('请在调试页先录一份模板');
+      if (!ref) throw Error('Record a reference sound in the lab first');
       const marks = await library.marks(ref),
         rows = [];
       const all = cases(ref, probe, marks);
@@ -192,7 +192,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === script) {
           continue;
         rows.push({ ...item, result: await library.evaluate({ ref, ...item }) });
       }
-      if (!rows.length) throw Error('没有符合条件的试验');
+      if (!rows.length) throw Error('No trials match the requested filters');
       console.log(JSON.stringify({ ref, probe, seed, versions, parameters, marks, rows }, null, 2));
       if (rows.some((r) => r.result.outcome === 'error')) process.exitCode = 1;
     } finally {

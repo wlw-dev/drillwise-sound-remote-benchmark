@@ -17,7 +17,7 @@ for (const action of SOUND_ACTIONS) {
       if (!take.sample) { console.log(key, take.issue); continue; }
       const { onsets, strengths, envelopeCount } = soundStrokeEvidence(take.sample);
       const times = onsets.map(i => Math.round(i * SOUND_HOP * 1000 / SOUND_SAMPLE_RATE));
-      console.log(key, '起音', onsets.length, '下，音量起伏', envelopeCount, '次，起音时间(ms)', times, '相对强度', strengths.map(n => +n.toFixed(2)));
+      console.log(key, 'onsets', onsets.length, 'envelope peaks', envelopeCount, 'onset times (ms)', times, 'relative strengths', strengths.map(n => +n.toFixed(2)));
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
     }
@@ -25,13 +25,13 @@ for (const action of SOUND_ACTIONS) {
 }
 const { profile, messages, comparable } = calibrate(takes);
 for (const line of messages) console.log(line);
-if (!Object.keys(takes).length) console.log('还没有录音。运行 npm run sound:lab 后在页面录制。');
+if (!Object.keys(takes).length) console.log('No recordings yet. Run npm run sound:lab and record a take in the browser.');
 if (comparable) {
   for (const action of SOUND_ACTIONS) {
     const key = keyOf(action, 'test'), sample = takes[key]?.sample;
     if (!sample) continue;
     const result = matchCommand(sample, profile);
-    console.log(key, '期望', labels[action], '实际', result ? labels[result] : '未匹配');
+    console.log(key, 'expected', labels[action], 'actual', result ? labels[result] : 'No match');
   }
 }
 
@@ -55,5 +55,5 @@ if (SOUND_ACTIONS.every(action => slots.every(slot => takes[keyOf(action, slot)]
       else missed++;
     }
   }
-  console.log('轮流留一遍验证，3 轮中有', rejected, '轮校准被拒。其余试录正确', correct, '段，错触', wrong, '段，漏识', missed, '段。');
+  console.log('Leave-one-out validation over 3 folds · Rejected calibration folds', rejected, '· Correct', correct, '· Wrong actions', wrong, '· Misses', missed);
 }
