@@ -1,4 +1,13 @@
-# Drillwise Sound Remote Benchmark
+# Drillwise Benchmark & SEO/GEO
+
+This repository owns Drillwise benchmarks and SEO/GEO operations.
+
+- [SEO/GEO strategy, audits and operating records](docs/seo-geo/README.md) and [editorial service](services/editorial/README.md).
+- [Sound remote recording, replay and historical experiments](docs/transient-replay-and-history.md).
+- [Segmentation benchmarks](docs/segmentation-benchmarks.md) and [browser performance and Apple comparisons](docs/performance-benchmarks.md).
+- Benchmark tooling covers sound recognition, phrase segmentation, responsiveness, waveform lists and research prototypes. The tools that exercise current product code expect the adjacent `../drill-wise` checkout with dependencies installed. Record the extension commit and any working-tree changes when publishing a result.
+- `npm run sound:record` captures microphone/reference audio into the local ignored `artifacts/sound-player/` directory. `npm run sound:analyze` replays it using the adjacent extension checkout. `npm run benchmark:segmentation` and `npm run compare:segmentation` run the segmentation measurements. The historical lab and its pinned reports are documented below.
+- [Website benchmark sources](site-publication/) are maintained here. Run `npm run site:sync-benchmarks` to write the publication copies to the sibling website, or add `-- --check` to check for drift. Review the website diff separately before publishing.
 
 ## Which audio matcher works best for hands-free music practice?
 

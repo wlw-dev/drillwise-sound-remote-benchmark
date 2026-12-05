@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drillwise · 播放器声音实测</title>
+<style>
+  body { font: 17px/1.55 system-ui, sans-serif; max-width: 42rem; margin: 5vh auto; padding: 1rem; color: #222; background: #faf9f6 }
+  h1 { font-size: 1.8rem } h2 { color: #235b42; margin-bottom: .3em }
+  button, input { font: inherit } button { padding: .45rem 1rem; margin-right: .4rem }
+  video { width: 100%; height: 45px } #results { padding-left: 1.5rem }
+</style>
+<main>
+  <h1>播放器声音实测</h1>
+  <p>选一个声音，像插件校准时一样录两遍。可以说词、弹奏或敲击。随后用同一个声音测试播放和暂停。</p>
+  <p>本开发工具会在本机保存两遍示范和每组测试的波形。左声道是麦克风，右声道是播放器提供的参考音轨。</p>
+  <p><label>测试背景音乐 <input id="track" type="file" accept="audio/*,video/*"></label><small>留空使用内置伴奏。</small></p>
+  <p><label>麦克风采集 <select id="capture-mode"><option value="default">插件默认（开启回声消除）</option><option value="unprocessed">关闭回声消除、自动增益和降噪</option></select></label></p>
+  <p id="capture-settings" hidden></p>
+  <p><label><input type="checkbox" id="label-trials"> 每组结束后记录我是否发出了指令</label></p>
+  <video id="player" loop playsinline preload="auto"></video>
+  <h2 id="phase" aria-live="polite">准备录制控制音</h2><p id="detail">录制时请等到「现在发声」再发出你的声音。</p>
+  <p><button id="start">开始录制</button><button id="stop" hidden>取消</button></p>
+  <fieldset id="cue-report" hidden><legend>刚才这一组，你实际发出了控制音吗？</legend>
+    <button type="button" value="yes">发出了</button><button type="button" value="outside">只在提示以外发出</button><button type="button" value="no">没有发出</button><button type="button" value="unknown">不确定</button>
+  </fieldset>
+  <ol id="results"></ol>
+</main><script type="module" src="./player-test.js"></script>
+</html>

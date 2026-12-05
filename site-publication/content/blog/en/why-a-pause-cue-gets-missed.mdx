@@ -1,0 +1,51 @@
+---
+title: "Why could two taps start the video but struggle to stop it?"
+description: "The same two taps worked in a quiet room and went missing when the lesson was playing. Three rounds of recordings let us trace one miss to a faint second tap and check the fix against music alone."
+publishedAt: "2026-12-05"
+kind: field-test
+figure:
+  src: /benchmarks/playback-pause/weak-tap-en.webp
+  width: 1224
+  height: 1026
+  alt: "Two microphone traces from the latest session. Both peaks are clear with the video paused. During playback the second peak, near 1.79 seconds, falls below the dashed orange trigger level."
+  caption: "Above, two taps successfully resumed the video. Below, two taps during playback went unrecognized. RMS measures level over a short window. The panels have different vertical scales. In the lower panel, blue is the microphone input delivered by the browser and green is the level used after filtering the video sound."
+---
+
+With both hands on an instrument, tapping the desk twice is a convenient way to stop a video lesson. Our tester could do the reverse almost on demand. Two taps would start a paused video, yet the same gesture during a phrase often left the lesson playing.
+
+In the latest live session, both attempts to resume worked. All four attempts to pause were missed. We lined up the microphone recording with the video's own audio, frame by frame, to find out what happened to one of those gestures.
+
+## The second tap arrived on time
+
+At the start of each session the tester recorded two examples of their chosen cue. In the latest pair of examples, the taps were about 0.23 and 0.24 seconds apart. In the lower trace above, the first tap arrives about 1.5 seconds after the prompt. A second peak follows roughly 0.23 seconds later, just where the examples would lead you to expect it.
+
+By the time the browser delivered the microphone signal to the extension, the second peak was only about one sixth the height of the first. After filtering, it fell just below the level used to detect sound. The recognizer counted one tap, so the player never received a pause command.
+
+We tried the obvious adjustment. We replayed the recordings with the playback detection level set to 75%, 50% and 25% of its original value. All four misses in the latest session persisted at every setting. At 25%, music alone triggered a pause in an earlier session.
+
+## Where does the cue end and the music begin?
+
+An earlier session showed a different way to miss a cue. In one trial, the next sound in the backing track kept the microphone segment open after the taps had finished. The echo-filtered signal gave us a shorter segment. Checking that interval against the video's audio recovered the gesture. Another trial in the same session produced three detected attacks. You can see all three marked in the bottom panel. That trial still fails on replay.
+
+<figure>
+  <img src="/benchmarks/playback-pause/capture-windows-en.webp" width="1224" height="1458" alt="Three traces show the recorded two-tap example, a recovered cue with a shorter capture window, and a missed cue with three detected attacks. The microphone and video reference use separate vertical scales." loading="lazy" />
+  <figcaption>In the middle panel, green shading marks the interval we checked. The dark dotted line marks where the original microphone segment ended. In the lower two panels, read the blue microphone trace on the left axis and the dashed orange video trace on the right.</figcaption>
+</figure>
+
+## Listen again to the quiet ending
+
+Once it hears a clear opening, the recognizer already listens for another half second to decide whether the gesture has finished. We used that same audio to look for a quieter rise that stands out from the nearby background. The opening threshold and the waiting time stay the same.
+
+The quiet ending has to sound like the ending of **both recorded examples**. The recognizer then checks the timing and tone of the whole cue. Finally, it compares both the full cue and the quiet ending separately with the video's own audio. That last check matters when a real tap from the desk happens to be followed by a note from the video. The examples supply the pattern, whether someone has chosen a tap, a chord or a spoken cue.
+
+## What changed on the same recordings?
+
+Each of the three sessions included two attempts to resume a paused video, four attempts to pause a playing video and two music-only controls. **During the live sessions**, the player resumed on 5 of 6 attempts and paused on 2 of 12. To isolate the effect of the new check, we then ran the versions immediately before and after the change on identical saved audio.
+
+- **Pausing during playback** went from 3/12 to 4/12. The extra hit was the faint second tap in the top figure. All three earlier hits still registered.
+- **Resuming from pause** stayed at 6/6.
+- **Music alone** triggered 0/6 pauses in either version. Neither version triggered before the cue prompt in any of the prompted trials.
+
+We also tested each session's examples against the same 110 guitar, other instrument and voice clips. Neither version produced a false trigger in those checks. **Eight of the twelve attempts to pause during playback still went undetected.** We can now account for one more miss in these recordings. How often this helps another player, with different speakers or a different backing track, is a question for fresh live sessions.
+
+Our public benchmark includes a local test tool and comparisons of how different matchers handle taps, strums and spoken sounds. [Drillwise Sound Remote Benchmark on GitHub](https://github.com/wlw-dev/drillwise-sound-remote-benchmark) · [Audio matcher comparison](/en/blog/sound-remote-benchmark)
