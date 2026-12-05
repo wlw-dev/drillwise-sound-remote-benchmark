@@ -1,8 +1,8 @@
-# Drillwise Benchmark & SEO/GEO
+# Drillwise Sound Remote Benchmark
 
-This repository owns Drillwise benchmarks and SEO/GEO operations.
+This repository contains the test protocols, results, and replay tools used to evaluate hands-free music practice in Drillwise. The Sound Remote benchmark measures how reliably the extension recognizes a tap, strum, or other user-defined sound under recorded conditions, and how often unrelated sounds trigger it by mistake.
 
-- [SEO/GEO strategy, audits and operating records](docs/seo-geo/README.md) and [editorial service](services/editorial/README.md).
+- [Reproduce the published benchmark](REPRODUCE.md) or read the [benchmark report](results/v1.0.0/report.md).
 - [Current transient replay and historical sound remote experiments](docs/transient-replay-and-history.md).
 - [Segmentation benchmarks](docs/segmentation-benchmarks.md) and [browser performance and Apple comparisons](docs/performance-benchmarks.md).
 - Benchmark tooling covers sound recognition, phrase segmentation, responsiveness, waveform lists and research prototypes. The tools that exercise current product code expect the adjacent `../drill-wise` checkout with dependencies installed. Record the extension commit and any working-tree changes when publishing a result.
