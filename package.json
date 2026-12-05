@@ -20,7 +20,12 @@
     "sound:analyze": "node --experimental-transform-types scripts/sound-player/analyze.mjs",
     "benchmark:segmentation": "node scripts/benchmark-segmentation.mjs",
     "compare:segmentation": "node scripts/compare-segmentation.mjs",
-    "site:sync-benchmarks": "node scripts/sync-site-benchmarks.mjs"
+    "site:sync-benchmarks": "node scripts/sync-site-benchmarks.mjs",
+    "gesture:studio": "vite --config scripts/gesture-benchmark/vite.config.mjs --open",
+    "gesture:evaluate": "node --experimental-transform-types scripts/gesture-benchmark/evaluate.mjs report",
+    "gesture:baseline": "node --experimental-transform-types scripts/gesture-benchmark/evaluate.mjs baseline",
+    "gesture:check": "node --experimental-transform-types scripts/gesture-benchmark/evaluate.mjs check",
+    "gesture:release": "node --experimental-transform-types scripts/gesture-benchmark/evaluate.mjs release"
   },
   "dependencies": {
     "react": "18.3.1",

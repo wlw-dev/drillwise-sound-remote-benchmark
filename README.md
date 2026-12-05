@@ -2,6 +2,8 @@
 
 This repository owns Drillwise benchmarks and SEO/GEO operations.
 
+录制自定义控制音并用真实外放回归，请运行 `npm run gesture:studio`。 [采集与评估说明](docs/gesture-benchmark.md)
+
 - [SEO/GEO strategy, audits and operating records](docs/seo-geo/README.md) and [editorial service](services/editorial/README.md).
 - [Sound remote recording, replay and historical experiments](docs/transient-replay-and-history.md).
 - [Segmentation benchmarks](docs/segmentation-benchmarks.md) and [browser performance and Apple comparisons](docs/performance-benchmarks.md).
