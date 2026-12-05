@@ -6,31 +6,64 @@
   <header><p class="caption">DRILLWISE BENCHMARK</p><h1>声音素材库</h1><p>给声音起个名字。先录两遍校准，再另录验证样本。</p></header>
   <form id="capture">
     <h2>录制</h2>
+    <fieldset class="continuous">
+      <legend>连续外放测试</legend>
+      <p>用扬声器播放。先保持安静，再按提示每次做一个动作。约 29 秒，结束后自动保存并评估。</p>
+      <div class="fields">
+        <label>第一个动作<input id="session-first" list="names" maxlength="80" value="拍两次手"></label>
+        <label>第二个动作<input id="session-second" list="names" maxlength="80" value="叩两下桌子"></label>
+        <label>第三个动作<input id="session-third" list="names" maxlength="80" value="响指"></label>
+      </div>
+      <div class="actions">
+        <label class="aec-option"><input type="checkbox" id="session-aec" checked aria-describedby="session-aec-hint">浏览器回声消除（AEC）</label>
+        <label>外放音量<input type="range" id="session-volume" min="0.05" max="1" step="0.05" value="0.25"></label>
+        <button type="button" id="start-session" disabled>开始连续外放测试</button>
+        <button type="button" id="cancel-session" hidden>取消连续测试</button>
+      </div>
+      <p id="session-aec-hint" class="field-hint">开关只影响这次麦克风收音。每轮仍会分别跑有参考轨和无参考轨两种离线评估。</p>
+      <div id="session-reuse" class="actions" hidden>
+        <p id="session-reuse-info" class="field-hint"></p>
+        <button type="button" id="clear-session-reuse">改用随机曲目</button>
+      </div>
+      <p id="session-status" role="status"></p>
+    </fieldset>
     <div class="fields">
-      <label>声音名称<input id="name" list="names" placeholder="例如 拍两次手" maxlength="80" required><datalist id="names"></datalist></label>
-      <label>用途<select id="role"><option value="enroll">校准样本</option><option value="probe">验证样本</option><option value="reject">应拒绝的声音</option><option value="control">仅外放，不做动作</option></select></label>
+      <label>声音名称<input id="name" list="names" placeholder="例如 拍两次手1" maxlength="80" required aria-describedby="name-hint"><datalist id="names"></datalist><span id="name-hint" class="field-hint">末尾数字是编号。拍两次手1、拍两次手2 会作为同一控制音评估。</span></label>
+      <div class="role-field">
+        <label>用途<select id="role" aria-describedby="role-hint"><option value="enroll">校准样本</option><option value="probe">验证样本</option><option value="reject">应拒绝的声音</option><option value="control">仅外放，不做动作</option></select></label>
+        <p id="role-hint" class="field-hint" aria-live="polite"></p>
+      </div>
       <label>环境<select id="mode"><option value="quiet">安静</option><option value="speaker">随机音乐外放</option></select></label>
     </div>
     <div id="speaker" hidden>
       <p>将音乐放进 <code>artifacts/gesture-benchmark/music/</code>，可按曲风建子目录。请使用扬声器。</p>
       <div class="fields"><label>抽样种子<input type="number" id="seed" min="1" max="4294967295" required></label><label>外放音量<input type="range" id="volume" min="0.05" max="1" step="0.05" value="0.25"></label></div>
       <p id="music-info"></p>
+      <button type="button" id="clear-pair" hidden>改用随机曲目</button>
     </div>
     <p id="status" role="status" aria-live="polite">准备好后开始。看到「现在发声」时只做一次完整动作。</p>
     <div class="actions"><button id="start">开始录制</button><button type="button" id="cancel" disabled>取消</button><button type="button" id="save" disabled>保存录音</button></div>
+    <p id="saved-path" class="field-hint" hidden>录音已保存到 <code></code>，同目录还有 <code>take.json</code>。</p>
     <audio id="preview" controls hidden></audio>
   </form>
   <section>
-    <div class="section-head"><h2>已保存素材</h2><button type="button" id="refresh">刷新</button></div>
+    <div class="section-head"><h2>我的录音</h2><button type="button" id="refresh">刷新</button></div>
     <p id="summary"></p>
-    <table><thead><tr><th>声音</th><th>用途</th><th>环境</th><th>试听</th></tr></thead><tbody id="takes"></tbody></table>
+    <p id="takes-path" class="field-hint" hidden>录音目录 <code></code>。每条录音单独保存为 <code>take.wav</code> 和 <code>take.json</code>。</p>
+    <p id="library-status" class="field-hint" role="status"></p>
+    <p id="recorded-empty" class="field-hint" hidden>还没有自己的录音。用上方录制区录好并保存后，就会出现在这里。</p>
+    <table hidden><thead><tr><th>声音</th><th>用途</th><th>环境</th><th>操作</th></tr></thead><tbody id="recorded-takes"></tbody></table>
   </section>
   <section>
     <div class="section-head"><h2>评估</h2><button type="button" id="evaluate">运行评估</button></div>
-    <p id="evaluation-status" role="status">校准和验证使用不同的录音。报告包括每种声音的命中与拒识。</p>
+    <p id="evaluation-status" role="status">优先看音乐播放时的控制音命中率。纯音乐对照单独统计误触。</p>
     <ul id="metrics"></ul>
     <ul id="assessment-notes"></ul>
-    <table id="command-results-table" hidden><thead><tr><th>声音</th><th>安静</th><th>外放</th><th>外放无参考</th></tr></thead><tbody id="command-results"></tbody></table>
+    <section id="session-results" hidden aria-labelledby="session-results-heading">
+      <h3 id="session-results-heading">连续外放测试结果</h3>
+      <table><thead><tr><th>录音</th><th>浏览器 AEC</th><th>预期动作</th><th>时间窗</th><th>有参考轨</th><th>无参考轨</th></tr></thead><tbody id="session-result-rows"></tbody></table>
+    </section>
+    <table id="command-results-table" hidden><thead><tr><th>声音</th><th>外放</th><th>外放无参考</th><th>安静</th></tr></thead><tbody id="command-results"></tbody></table>
   </section>
 </main>
 <script type="module" src="./main.js"></script>

@@ -1,0 +1,62 @@
+---
+title: "Sound Remote benchmark: which matcher works for hands-free music practice?"
+description: "Drillwise compared short taps and strums, noisy replays, and spoken digits. See the hit and false-trigger counts, then try the open-source benchmark."
+publishedAt: "2026-12-05"
+kind: field-test
+figure:
+  src: /benchmarks/sound-remote-waveform.png
+  width: 1386
+  height: 693
+  alt: "The same synthetic three-tap cue shown clean and with white noise at 10 dB and 0 dB signal-to-noise ratio."
+  caption: "A synthetic three-tap cue on the same time and amplitude scales. The published noise test used a separate local recording."
+---
+
+Suppose two knocks mean “next phrase” and three muted strums mean “previous phrase.” Even a good match is only useful when other sounds from the instrument or video leave the loop where it is. We compared audio matchers with both goals in mind. In the December 4, 2026 benchmark, Drillwise's built-in matcher recognized all three newly performed test cues and rejected all six other cues. Kymatio + DTW did best when we added noise to a single recording. [Open-source Drillwise Sound Remote Benchmark on GitHub](https://github.com/wlw-dev/drillwise-sound-remote-benchmark)
+
+## Short cues repeated by a person
+
+For each of three sounds, we used the first take as a reference. We tested a separate performance of the same sound and separate takes of the other two sounds. These are counts for one reference per sound at the experiment's default thresholds.
+
+- **Drillwise:** 3/3 correct triggers and 0/6 false triggers.
+- **Essentia.js MFCC + DTW, Kymatio + DTW and both dDTW variants:** each scored 3/3 with 2/6 false triggers.
+- **find-audio:** 1/3 correct triggers and 0/6 false triggers. Olaf and Panako each matched 0/3 short repeats, though both matched the longer guitar excerpt used as a control.
+
+In a separate test of the plugin's full three-command configuration, nine available recordings were rotated through three leave-one-out folds. The plugin recognized all 9 held-out takes with zero wrong actions or misses. Three positive examples in the single-reference comparison give an initial result for these sounds. [Full v1.0.0 report](https://github.com/wlw-dev/drillwise-sound-remote-benchmark/blob/v1.0.0/results/v1.0.0/report.md)
+
+## What changes when there is noise?
+
+We mixed white noise, pink noise and simulated practice backing at three signal-to-noise ratios. The original recording and a simulated 75 ms speaker echo brought the total to 11 conditions. All three 0 dB mixes failed to pass the shared step that isolates the cue. Kymatio matched all eight remaining conditions, or **8/11 overall**. Drillwise and MFCC each matched **4/11**. All 11 conditions came from the same source recording. How often Kymatio would recover a newly performed cue in a noisy room is open. [Download the noise comparison and protocol](https://github.com/wlw-dev/drillwise-sound-remote-benchmark/releases/tag/v1.0.0)
+
+## What if the cue is a spoken word?
+
+In tests with six speakers from the Free Spoken Digit Dataset, MFCC ranked the right command first **268/270** times and triggered correctly **32/270** times. Kymatio ranked first **260/270** times and triggered correctly **42/270** times. They falsely triggered on **4/630** and **2/630** unknown-digit trials, respectively. The threshold matters in practice because switching a video phrase requires enough evidence to act. [Spoken-digit method and per-algorithm results](https://github.com/wlw-dev/drillwise-sound-remote-benchmark/blob/v1.0.0/results/v1.0.0/report.md#spoken-cues-and-public-corpora)
+
+## What the algorithms actually compare
+
+### Whole-cue matchers
+
+These methods compare a short take with a reference from start to finish. Dynamic time warping (DTW) allows parts of a cue to run a little faster or slower.
+
+- **Drillwise's built-in matcher** uses the cue's stroke pattern, timing, pitch and timbre to distinguish sounds such as two taps and three muted strums. The benchmark includes a snapshot of the matcher used for these results. [Drillwise benchmark source on GitHub](https://github.com/wlw-dev/drillwise-sound-remote-benchmark)
+- **Essentia.js MFCC + DTW** turns short frames into mel-frequency cepstral coefficients, a compact description of the shape of the spectrum. We use Essentia.js to extract the coefficients and apply DTW to their sequence. It ranked the correct spoken digit first most often. [Essentia.js on GitHub](https://github.com/MTG/essentia.js)
+- **Kymatio + DTW** uses wavelet scattering to describe how signal energy changes across time and frequency scales. Our implementation keeps the feature sequence for alignment. It had the most hits in the one-recording noise test. [Kymatio on GitHub](https://github.com/kymatio/kymatio)
+- **dDTW** provides differentiable sequence alignment. We compared two Soft-DTW configurations on the same MFCC features, one with fixed weights and one with weights learned from separate training takes. Both gave the same hit and false-trigger counts on the three independent short cues. [dDTW on GitHub](https://github.com/groupmm/dDTW)
+
+### Template search inside a longer clip
+
+**find-audio** uses unanchored DTW to find where a reference sound occurs inside another recording. Our adaptation searches in both directions and reports the matching time range. It found one of the three independent repeats at the chosen threshold. [find-audio on GitHub](https://github.com/gardner-lab/find-audio)
+
+### Acoustic fingerprint lookup
+
+These engines index distinctive time-frequency patterns and search for a matching excerpt in an indexed recording. Both matched the held-out GuitarSet excerpt and each matched 0/3 independently performed short cues in this test.
+
+- **Olaf** is a lightweight, portable fingerprinting engine. In the GuitarSet control it returned 35 aligned fingerprints. [Olaf on GitHub](https://github.com/JorenSix/Olaf)
+- **Panako** supports lookup when playback speed or pitch has changed. It returned 117 matching fingerprints for the same control. Each engine reports counts under its own fingerprint scheme. [Panako on GitHub](https://github.com/JorenSix/Panako)
+
+### Onset detection
+
+**aubio** estimates when each sound begins. We use it to show when taps or strums occurred and compare their positions with Drillwise's detected onsets. It found all three onsets in the controlled three-tap example. The published test records aubio's output as a diagnostic. [aubio on GitHub](https://github.com/aubio/aubio)
+
+## Try your own control sound
+
+Open the local benchmark, record the same short sound twice, and wait for the music to start. Repeat the sound after each of four prompts. The page shows the microphone waveform and your hit rate. After the run, switch algorithms to score the same recordings again. The source, setup commands and released JSON and CSV data are available in the [benchmark repository](https://github.com/wlw-dev/drillwise-sound-remote-benchmark). For using these sounds to navigate a lesson, see the [Drillwise Sound Remote guide](/en/blog/sound-remote-switch-phrases).

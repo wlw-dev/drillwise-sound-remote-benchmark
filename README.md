@@ -2,14 +2,20 @@
 
 This repository owns Drillwise benchmarks and SEO/GEO operations.
 
-录制自定义控制音并用真实外放回归，请运行 `npm run gesture:studio`。 [采集与评估说明](docs/gesture-benchmark.md)
-
 - [SEO/GEO strategy, audits and operating records](docs/seo-geo/README.md) and [editorial service](services/editorial/README.md).
-- [Sound remote recording, replay and historical experiments](docs/transient-replay-and-history.md).
+- [Current transient replay and historical sound remote experiments](docs/transient-replay-and-history.md).
 - [Segmentation benchmarks](docs/segmentation-benchmarks.md) and [browser performance and Apple comparisons](docs/performance-benchmarks.md).
 - Benchmark tooling covers sound recognition, phrase segmentation, responsiveness, waveform lists and research prototypes. The tools that exercise current product code expect the adjacent `../drill-wise` checkout with dependencies installed. Record the extension commit and any working-tree changes when publishing a result.
-- `npm run sound:record` captures microphone/reference audio into the local ignored `artifacts/sound-player/` directory. `npm run sound:analyze` replays it using the adjacent extension checkout. `npm run benchmark:segmentation` and `npm run compare:segmentation` run the segmentation measurements. The historical lab and its pinned reports are documented below.
+- `npm run sound:record` captures microphone/reference audio into the local ignored `artifacts/sound-player/` directory. `npm run sound:replay` replays it using the current extension. `npm run benchmark:segmentation` and `npm run compare:segmentation` run the segmentation measurements. The historical lab and its pinned reports are documented below.
 - [Website benchmark sources](site-publication/) are maintained here. Run `npm run site:sync-benchmarks` to write the publication copies to the sibling website, or add `-- --check` to check for drift. Review the website diff separately before publishing.
+
+## Benchmark 的定位
+
+本仓库维护 Drillwise 的采集、评估和回归工具。声音评测台用用户标注的真实录音复现问题、定位算法失败，并比较相邻 `../drill-wise` 中的识别器改动。算法改动进入扩展仓库，评测协议、报告和回归检查在本仓库维护。
+
+**录音标签定义预期结果。** 末尾数字是录音编号。「拍两次手1」和「拍两次手2」属于同一控制音，「响指1」和「拍两次手1」属于不同控制音。分段、校准或分类失败时，保留原始 WAV 和标签，诊断失败原因，并用同一批素材复跑。用独立录音验证改动在安静和真实外放场景中的表现。
+
+运行 `npm run gesture:studio` 打开本地评测台。下面的算法对比保留了各自的实验协议和结果。当前扩展的表现以标明素材和代码版本的评估报告为准。[采集与评估说明](docs/gesture-benchmark.md)
 
 ## Which audio matcher works best for hands-free music practice?
 

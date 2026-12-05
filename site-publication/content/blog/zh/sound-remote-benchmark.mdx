@@ -1,0 +1,62 @@
+---
+title: "Drillwise 声音遥控实测：练琴切句时，哪种匹配算法更好用？"
+description: "对照短敲击与扫弦的真人重发、加噪回放和真人数字识别。查看命中与误触次数，再用开源 Benchmark 试自己的控制音。"
+publishedAt: "2026-12-05"
+kind: field-test
+figure:
+  src: /benchmarks/sound-remote-waveform.png
+  width: 1386
+  height: 693
+  alt: "同一组三下合成敲击在原声、10 dB 白噪声和 0 dB 白噪声下的波形。"
+  caption: "三种波形使用相同的时间和振幅刻度。图中是合成敲击，加噪实测使用的是另一段本机录音。"
+---
+
+假设敲两下桌面是「下一句」，闷音扫三下是「上一句」。练琴时，识别器既要听见你发出的指令，也要让普通演奏和视频声音经过时，练习乐句留在原处。我们用这两个要求比较了几种匹配算法。2026 年 12 月 4 日的实测中，Drillwise 自研匹配器认出了三次独立重发，六次其他声音均未触发。对同一段录音混入噪声时，Kymatio + DTW 命中的条件最多。[GitHub 开源 Benchmark 仓库](https://github.com/wlw-dev/drillwise-sound-remote-benchmark)
+
+## 真人重新敲一遍或扫一遍
+
+我们取三种声音各自的第一遍作为参考。对每个模板，另一次发出同种声音作为正例，另两种声音各作一次负例。下面是单模板、默认门槛下的结果。
+
+- **Drillwise 自研匹配器**正确触发 **3/3**，其他声音误触 **0/6**。
+- **Essentia.js MFCC + DTW、Kymatio + DTW 以及两种 dDTW** 各正确触发 **3/3**，误触 **2/6**。
+- **find-audio** 正确触发 **1/3**，误触 **0/6**。Olaf 和 Panako 对三次短口令重发均为 **0/3**，两者都能命中另外用于对照的较长吉他片段。
+
+完整插件配置还单独做了三轮留一验证。九段试音轮流留出后，**9/9 正确，0 次错动作，0 次漏识**。单模板测试只有三个正例，这些数字描述的是本次录下的声音。[v1.0.0 完整报告](https://github.com/wlw-dev/drillwise-sound-remote-benchmark/blob/v1.0.0/results/v1.0.0/report.zh.md)
+
+## 背景变吵时会怎样？
+
+我们向同一份录音混入三档信噪比的白噪声、粉红噪声和模拟练琴背景，再加上原声与 75 毫秒模拟外放回声，共 11 个条件。三种 0 dB 混音均在共同的声音切分阶段失败。其余八种条件 Kymatio 全部命中，按全部条件计是 **8/11**。Drillwise 和 MFCC 都是 **4/11**。这组结果只来自一份原始录音。Kymatio 在真实练琴声里能多认出多少次独立重发，还需要补录验证。[加噪对照与原始结果下载](https://github.com/wlw-dev/drillwise-sound-remote-benchmark/releases/tag/v1.0.0)
+
+## 把口令换成一个词呢？
+
+在六位说话人的英语数字录音上，MFCC 有 **268/270** 次把正确指令排在第一，达到门槛且正确触发的是 **32/270** 次。Kymatio 正确排第一 **260/270** 次，正确触发 **42/270** 次。两者在 630 次未登记数字中分别误触 **4** 次和 **2** 次。能排第一只说明它比其他候选更像，达到门槛才会切换乐句。[真人短词的评测方法和完整结果](https://github.com/wlw-dev/drillwise-sound-remote-benchmark/blob/v1.0.0/results/v1.0.0/report.zh.md#真人短词与公共语料)
+
+## 各算法到底在比什么？
+
+### 整段口令对齐
+
+这类方法把一段短试音从头到尾和参考音比较。动态时间规整（DTW）允许口令的局部节奏稍快或稍慢。
+
+- **Drillwise 自研匹配器**结合敲击模式、时间间隔、音高和音色，区分两下敲击、三下闷音扫弦这类自选口令。公开仓库保留了本次基准使用的识别代码快照。[Drillwise Benchmark 源码](https://github.com/wlw-dev/drillwise-sound-remote-benchmark)
+- **Essentia.js MFCC + DTW**把短音频帧转成梅尔频率倒谱系数（MFCC），用少量数字描述频谱的形状。实验由 Essentia.js 提取系数，再用 DTW 对齐序列。它在真人数字测试里把正确指令排第一的次数最多。[Essentia.js GitHub 仓库](https://github.com/MTG/essentia.js)
+- **Kymatio + DTW**用小波散射描述不同时间、频率尺度上的能量变化。实验保留特征随时间变化的顺序，再做对齐。在同一录音的加噪测试里，它命中的条件最多。[Kymatio GitHub 仓库](https://github.com/kymatio/kymatio)
+- **dDTW**提供可微分的序列对齐。我们在同一组 MFCC 特征上对比了两种 Soft-DTW 设置，一种用固定权重，另一种用独立录音训练权重。在这三种短口令的重发实验里，两者的命中和误触次数相同。[dDTW GitHub 仓库](https://github.com/groupmm/dDTW)
+
+### 在较长录音里找模板
+
+**find-audio**使用不固定起止点的 DTW，找出参考声在另一段录音中的位置。实验采用双向搜索，并显示匹配的起止时间。按本次门槛，三次独立重发中有一次命中。[find-audio GitHub 仓库](https://github.com/gardner-lab/find-audio)
+
+### 声音指纹检索
+
+指纹引擎给录音中的时频特征建索引，再查找片段在已收录录音中的位置。两种引擎都命中了留出的 GuitarSet 片段，对三次独立重发的短口令则各命中 0/3。
+
+- **Olaf**是轻量、可移植的声音指纹引擎。在 GuitarSet 对照中返回了 35 个对齐指纹。[Olaf GitHub 仓库](https://github.com/JorenSix/Olaf)
+- **Panako**支持在播放速度或音高变化后查找片段。它在同一对照中返回了 117 个匹配指纹。两种引擎各按自己的指纹规则计数。[Panako GitHub 仓库](https://github.com/JorenSix/Panako)
+
+### 起音检测
+
+**aubio**估计声音从什么时候开始。我们用它检查每一下敲击或扫弦出现在何处，并和 Drillwise 检测的时刻对照。在已知是三下敲击的样本中，它找到了三处起音。报告将这一项作为诊断结果记录。[aubio GitHub 仓库](https://github.com/aubio/aubio)
+
+## 用自己的控制音试一次
+
+打开本机调试台，录两遍同一个短声音。背景音乐会自动开始，按页面的四次提示重发，结束后就能看到命中率。切换算法时，页面会用同一批录音重新评分。[GitHub 仓库](https://github.com/wlw-dev/drillwise-sound-remote-benchmark) 提供启动命令、复算流程和可下载的 JSON、CSV。想在练习视频里设置自己的切句声音，可以看[声音遥控使用教程](/zh/blog/sound-remote-switch-phrases)。

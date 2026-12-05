@@ -18,6 +18,7 @@
     "sound:demo": "node --experimental-transform-types scripts/sound-lab/demo.mjs",
     "sound:record": "vite --config scripts/sound-player/vite.config.mjs --open /player-test.html",
     "sound:analyze": "node --experimental-transform-types scripts/sound-player/analyze.mjs",
+    "sound:replay": "node --experimental-transform-types scripts/sound-player/replay-transients.mjs",
     "benchmark:segmentation": "node scripts/benchmark-segmentation.mjs",
     "compare:segmentation": "node scripts/compare-segmentation.mjs",
     "site:sync-benchmarks": "node scripts/sync-site-benchmarks.mjs",

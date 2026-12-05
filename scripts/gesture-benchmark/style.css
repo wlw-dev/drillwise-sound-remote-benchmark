@@ -24,3 +24,18 @@ audio { max-width: 100%; margin: .7rem 0 0; }
 .audition-row audio { display: block; width: min(100%, 28rem); margin: 0; }
 a { color: #1c5e46; }
 [hidden] { display: none !important; }
+
+.role-field { flex: 1 1 12rem; min-width: 0; }
+.field-hint { margin: .45rem 0; font-size: .85rem; color: #3d594f; overflow-wrap: anywhere; }
+
+#recorded-takes td:last-child button { margin: .15rem .25rem .15rem 0; }
+
+.continuous { margin: 0 0 1.2rem; border: 1px solid #d9e4da; border-radius: .6rem; }
+.continuous legend { font-weight: 650; }
+.continuous .actions { margin-top: .6rem; }
+.continuous .actions label { flex: 0 1 12rem; }
+#session-status:empty { display: none; }
+#session-results { margin: .8rem 0; padding: .65rem; overflow-x: auto; }
+
+.continuous .actions .aec-option { display: flex; flex: 0 0 auto; align-items: center; }
+.aec-option input { width: 1rem; height: 1rem; min-height: 0; accent-color: #215c46; }
