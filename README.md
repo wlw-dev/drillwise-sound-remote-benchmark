@@ -5,9 +5,9 @@ This repository contains the test protocols, results, and replay tools used to e
 - [Reproduce the published benchmark](REPRODUCE.md) or read the [benchmark report](results/v1.0.0/report.md).
 - [Current transient replay and historical sound remote experiments](docs/transient-replay-and-history.md).
 - [Segmentation benchmarks](docs/segmentation-benchmarks.md) and [browser performance and Apple comparisons](docs/performance-benchmarks.md).
-- Benchmark tooling covers sound recognition, phrase segmentation, responsiveness, waveform lists and research prototypes. The tools that exercise current product code expect the adjacent `../drill-wise` checkout with dependencies installed. Record the extension commit and any working-tree changes when publishing a result.
-- `npm run sound:record` captures microphone/reference audio into the local ignored `artifacts/sound-player/` directory. `npm run sound:replay` replays it using the current extension. `npm run benchmark:segmentation` and `npm run compare:segmentation` run the segmentation measurements. The historical lab and its pinned reports are documented below.
-- [Website benchmark sources](site-publication/) are maintained here. Run `npm run site:sync-benchmarks` to write the publication copies to the sibling website, or add `-- --check` to check for drift. Review the website diff separately before publishing.
+- Current-code tools use the adjacent `../drill-wise` extension checkout with dependencies installed. Record the extension commit and any working-tree changes when publishing results. The published v1.0.0 lab and results use this repository’s historical recognition snapshot. See [reproduction and provenance](REPRODUCE.md).
+- Run `npm run benchmark:segmentation` or `npm run compare:segmentation` here for [segmentation measurements](docs/segmentation-benchmarks.md).
+- Edit the two benchmark articles and their figures in [site-publication](site-publication/). Run `npm run site:sync-benchmarks` to copy them to `../drill-wise-site`, or `npm run site:sync-benchmarks -- --check` to check for drift. Set `DRILLWISE_SITE_DIR` for a different website checkout. The website checkout handles review and publication.
 
 ## Benchmark 的定位
 
@@ -37,7 +37,7 @@ Measured on December 4, 2026. The independent test used three positive and six n
 
 ## Test the current extension against a playing video
 
-Place the extension checkout next to this repository in `../drill-wise`, or set `DRILLWISE_EXTENSION_DIR`. Run `npm run sound:player` to launch the developer player from that checkout. Record the same sound twice and repeat it during the six live trials. Both microphone and playback-reference waveforms are saved locally under the extension’s ignored `artifacts/sound-player/` directory.
+Install dependencies in both this repository and the adjacent `../drill-wise` checkout. Run `npm run sound:record` here to open the developer player. `npm run sound:player` opens the same player. The session saves microphone and playback-reference audio under this repository’s ignored `artifacts/sound-player/` directory. Use `npm run sound:replay` for offline analysis or [Gesture Studio](docs/gesture-benchmark.md) for labeled recordings across all three actions.
 
 ## What the noise test adds to a cue
 
@@ -57,7 +57,7 @@ Six speakers from the Free Spoken Digit Dataset supplied 270 enrolled-command tr
 
 [Reproduce the benchmark](REPRODUCE.md) · [Drillwise Sound Remote guide](https://drillwise.club/en/blog/sound-remote-switch-phrases)
 
-## Run the local lab
+## Run the historical comparison lab
 
 Use Node.js 24 and a recent Chromium browser. Start Docker for the native engines.
 

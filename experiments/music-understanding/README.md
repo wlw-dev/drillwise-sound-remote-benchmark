@@ -1,6 +1,6 @@
 # Music Understanding 离线对照
 
-使用 macOS 27+ 和包含 MusicUnderstanding 的 Xcode SDK。Swift 工具读取本地录音，导出原生框架报告的乐句范围。脚本和评测音频独立于扩展构建。测量与结论见[迭代记录](../../docs/roadmap.md#apple-music-understanding-离线乐句对照)。
+使用 macOS 27+ 和包含 MusicUnderstanding 的 Xcode SDK。Swift 工具读取本地录音，导出原生框架报告的乐句范围。脚本和评测音频独立于扩展构建。测量与结论见[性能评测记录](../../docs/performance-benchmarks.md#apple-music-understanding-离线乐句对照)。
 
 ## 输入和授权
 

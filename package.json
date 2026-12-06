@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "sound:player": "vite --config scripts/sound-lab/player-test.config.mts --open /player-test.html",
+    "sound:player": "npm run sound:record --",
     "sound:lab": "vite --config scripts/sound-lab/vite.config.mts",
     "sound:report": "node --experimental-transform-types scripts/sound-lab/report.mjs",
     "sound:benchmark": "node --experimental-transform-types scripts/sound-lab/suite.mjs",

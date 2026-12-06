@@ -2,9 +2,10 @@
 
 ## Public corpora
 
-Download and extract the original datasets from the links in [Third-party notices](THIRD_PARTY_NOTICES.md). Use the FSDD recordings directory, Salamander mono source notes, ESC-50 audio directory and GuitarSet audio_mono-mic directory. Preparing the data requires Python with NumPy and SciPy and FFmpeg for MP3 notes.
+Use Node.js 24, npm, Docker, Python with NumPy and SciPy, and FFmpeg for MP3 notes. This published suite uses the bundled historical snapshot. Download and extract the datasets from [Third-party notices](THIRD_PARTY_NOTICES.md). Use the FSDD recordings directory, Salamander mono source notes, ESC-50 audio directory and GuitarSet audio_mono-mic directory.
 
 ```sh
+npm ci
 python3 scripts/sound-lab/prepare-data.py --fsdd /data/fsdd/recordings --salamander /data/salamander --esc /data/esc50/audio --guitar /data/guitarset/audio_mono-mic
 npm run sound:setup
 npm run sound:benchmark -- --public
@@ -22,4 +23,4 @@ The original nine WAVs remain private. If you already have them, point `DRILLWIS
 
 Run `npm run check`, `npm test`, and `npx playwright install chromium` followed by `DRILLWISE_FULL_SOUND_LAB=1 npm run test:e2e`. The browser test simulates microphone input and checks a 198-cell run against all backends.
 
-The recognition snapshot and benchmark originated from Drillwise commits `8a75292` and `457ac17`. The [release data](results/v1.0.0/benchmark.json) lists the source hashes, runtime version, parameters and seed. The indexed Drillwise code in this repository is a historical research baseline.
+The recognition snapshot and benchmark originated from Drillwise commits `8a75292` and `457ac17`. The [release data](results/v1.0.0/benchmark.json) lists the source hashes, runtime version, parameters and seed. To test the current extension checkout, follow the separate [gesture regression workflow](docs/gesture-benchmark.md).
