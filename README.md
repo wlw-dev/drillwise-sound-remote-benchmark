@@ -2,6 +2,8 @@
 
 This repository contains the test protocols, results, and replay tools used to evaluate hands-free music practice in Drillwise. The Sound Remote benchmark measures how reliably the extension recognizes a tap, strum, or other user-defined sound under recorded conditions, and how often unrelated sounds trigger it by mistake.
 
+> This repository is one of four in the Drillwise workspace; the ownership overview of all four is maintained in [drillwise-operations/README.md](../drillwise-operations/README.md) (single source of truth).
+
 - [Reproduce the published benchmark](REPRODUCE.md) or read the [benchmark report](results/v1.0.0/report.md).
 - [Current transient replay and historical sound remote experiments](docs/transient-replay-and-history.md).
 - [Segmentation benchmarks](docs/segmentation-benchmarks.md) and [browser performance and Apple comparisons](docs/performance-benchmarks.md).
